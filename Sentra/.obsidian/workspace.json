@@ -1,0 +1,220 @@
+{
+  "main": {
+    "id": "413d0a2111559eed",
+    "type": "split",
+    "children": [
+      {
+        "id": "6d5f268d9ffb358a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "1e73d2e86d759b0f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Planning/7. Infrastructure/Repo Structure.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Repo Structure"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "a873eee2ca214ade",
+    "type": "split",
+    "children": [
+      {
+        "id": "a318206af1cb59c2",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a755a437b33fd19c",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": true
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "9483cfd29a517d06",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "plugin",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "33a22f583689bf61",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "6e7f10332d4928ad",
+    "type": "split",
+    "children": [
+      {
+        "id": "b004c5429f43383e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "5719c1714fc48bc5",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Planning/7. Infrastructure/Repo Structure.md",
+                "collapseAll": true,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for Repo Structure"
+            }
+          },
+          {
+            "id": "25e65a3c6295257e",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Planning/5. Interfaces.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from 5. Interfaces"
+            }
+          },
+          {
+            "id": "72a2d559cd44372e",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "8fc1105e17b03a5a",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "6729df90e8aa94e5",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Planning/5. Interfaces.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of 5. Interfaces"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "1e73d2e86d759b0f",
+  "lastOpenFiles": [
+    "Implementation/3. Topology.svg",
+    "Implementation/1. Message Contracts.md",
+    "Implementation/3. Topology.md",
+    "Planning/4. Modules.md",
+    "Implementation/0. Plan Of Implementation Plan.md",
+    "Topology.svg",
+    "Planning/8. Milestones/8. Expansion.md",
+    "Planning/6. Non Functional Requirements.md",
+    "Untitled.base",
+    "Implementation",
+    "Planning/8. Milestones/9. Telemetry.md",
+    "8. Milestones/Untitled.md",
+    "Planning/9. Test Choices.md",
+    "Planning/8. Milestones/7. Packaging + Environment.md",
+    "Planning/8. Milestones/6. Persistence and Analysis.md",
+    "Planning/8. Milestones/5. Hardening.md",
+    "Planning/8. Milestones/4. First Real Trading Loop.md",
+    "Planning/8. Milestones/3. Event Pipeline Skeleton.md",
+    "Planning/8. Milestones/2. IPC Skeleton.md",
+    "Planning/8. Milestones/1. Foundations.md",
+    "Planning/8. Milestones",
+    "Planning/1. Product Goal.md",
+    "Planning/7. Infrastructure/IPC.md",
+    "Planning/7. Infrastructure/Tech Stack.md",
+    "Planning/7. Infrastructure/Repo Structure.md",
+    "Planning/0. Plan Of Plan.md",
+    "Welcome.md",
+    "Planning/7. Infrastructure/Repo.md",
+    "Planning/7. Infrastructure/Languages.md",
+    "Planning/7. Infrastructure",
+    "Planning/2. Capabilities.md",
+    "Planning"
+  ]
+}
