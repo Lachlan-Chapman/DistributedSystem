@@ -1,3 +1,0 @@
-/home/vandal/Desktop/TradingBot/build/CMakeFiles/market_data.dir
-/home/vandal/Desktop/TradingBot/build/CMakeFiles/edit_cache.dir
-/home/vandal/Desktop/TradingBot/build/CMakeFiles/rebuild_cache.dir

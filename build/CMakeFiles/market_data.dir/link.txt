@@ -1,1 +1,0 @@
-/usr/bin/c++ CMakeFiles/market_data.dir/src/services/market_data/main.cpp.o -o bin/market_data 

@@ -1,0 +1,6 @@
+syntax = "proto3";
+message MarketEvent {
+    string symbol = 1;
+    double price = 2;
+    int64 timestamp = 3;
+}
