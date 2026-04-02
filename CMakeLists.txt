@@ -1,3 +1,4 @@
+#project config
 cmake_minimum_required(VERSION 3.20)
 project(trading_system VERSION 0.1 LANGUAGES CXX)
 
@@ -5,21 +6,70 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+#cmake variables of paths to use
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-include_directories(${CMAKE_BINARY_DIR}/generated)
+set(GENERATED_DIRECTORY ${CMAKE_BINARY_DIR}/generated)
 
+#use protobuf package
+find_package(Protobuf REQUIRED)
+find_package(absl REQUIRED) #googles support cpp lib
+set(PROTO_MARKET_EVENT ${CMAKE_SOURCE_DIR}/proto/market_event.proto) #for the market event struct
+set(PROTO_SIGNAL_EVENT ${CMAKE_SOURCE_DIR}/proto/signal_event.proto)
+
+file(MAKE_DIRECTORY ${GENERATED_DIRECTORY}) #make sure the generated folder exists
+
+#create libraries for the #include to work in each file
+add_library(PROTO_LIBRARY_MARKET ${PROTO_MARKET_EVENT})
+target_link_libraries(PROTO_LIBRARY_MARKET PUBLIC
+	protobuf::libprotobuf
+	absl::log
+	absl::check
+	absl::base
+	absl::strings
+) #build the library and link it with our defined library
+protobuf_generate( #run protoc for us
+	TARGET PROTO_LIBRARY_MARKET #where the file is
+	LANGUAGE cpp #we want it to cpp
+	PROTOC_OUT_DIR ${GENERATED_DIRECTORY} #required arg so PROTOC_OUT_DIR is NEEDED
+)
+
+add_library(PROTO_LIBRARY_SIGNAL ${PROTO_SIGNAL_EVENT})
+target_link_libraries(PROTO_LIBRARY_SIGNAL PUBLIC
+	protobuf::libprotobuf
+	absl::log
+	absl::check
+	absl::base
+	absl::strings
+)
+protobuf_generate( #run protoc for us
+	TARGET PROTO_LIBRARY_SIGNAL
+	LANGUAGE cpp
+	PROTOC_OUT_DIR ${GENERATED_DIRECTORY}
+)
+
+#create library vars to access
+target_include_directories(PROTO_LIBRARY_MARKET PUBLIC 
+	${GENERATED_DIRECTORY}
+	${GENERATED_DIRECTORY}/proto
+) #here is where the library that is compiled actually is as a public, so we have defined a lib exists here at this path
+target_include_directories(PROTO_LIBRARY_SIGNAL PUBLIC
+	${GENERATED_DIRECTORY}
+	${GENERATED_DIRECTORY}/proto
+)
+
+#compile and link with needed libraries
 add_executable(market_data
 	src/services/market_data/main.cpp
-	${CMAKE_BINARY_DIR}/generated/market_event.pb.cc	
+	src/services/market_data/binance_csv_reader.cpp
 )
+target_include_directories(market_data PRIVATE ${CMAKE_SOURCE_DIR}/src) #make sure its aware of the hpp location
+target_compile_definitions(market_data PRIVATE PROJECT_ROOT="${CMAKE_SOURCE_DIR}")
+target_link_libraries(market_data PRIVATE PROTO_LIBRARY_MARKET) #once the executable exists, we say btw link with this library
 
 add_executable(strategy 
 	src/services/strategy/main.cpp
-	${CMAKE_BINARY_DIR}/generated/market_event.pb.cc	
 )
-
-find_package(Protobuf REQUIRED)
-
-target_link_libraries(market_data PRIVATE protobuf::libprotobuf)
-target_link_libraries(strategy PRIVATE protobuf::libprotobuf)
+target_link_libraries(strategy PRIVATE PROTO_LIBRARY_MARKET)
+target_link_libraries(strategy PRIVATE PROTO_LIBRARY_SIGNAL)

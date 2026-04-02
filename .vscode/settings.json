@@ -73,6 +73,10 @@
 	"editor.suggest.insertMode": "replace",
 	"editor.wordBasedSuggestions": "off",
 	"python.languageServer": "Pylance",
+	"C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+	"C_Cpp.default.compileCommands": [
+		"${workspaceFolder}/build/compile_commands.json"
+	],
 
 	"editor.acceptSuggestionOnCommitCharacter": false,
 	"editor.acceptSuggestionOnEnter": "off",

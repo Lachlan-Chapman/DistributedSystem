@@ -1,12 +1,12 @@
-#include <netinet/in.h>
+#include <arpa/inet.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
 
 #include <cerrno>
 #include <cstring>
-#include <iostream>
 #include <string>
+#include <iostream>
 
 #include <market_event.pb.h>
 
@@ -28,6 +28,8 @@ namespace {
 
 int main(int argc, char **argv) {
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+	//establish connection with existing market process
 	int server_fd = socket(AF_UNIX, SOCK_STREAM, 0);
 	if(server_fd < 0) {
 		std::cerr << "socket failed: " << std::strerror(errno) << "\n";
@@ -36,11 +38,10 @@ int main(int argc, char **argv) {
 
 	sockaddr_un addr{};
 	addr.sun_family = AF_UNIX;
-	strncpy(addr.sun_path, kSocketPath, sizeof(addr.sun_path) - 1);
-
+	std::strncpy(addr.sun_path, kSocketPath, sizeof(addr.sun_path) - 1);
 	
-	//create a port on the local netowrk on port 5555
-	unlink(kSocketPath);
+	unlink(kSocketPath); //ensure the file isnt already opened
+
 	if(bind(server_fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
 		std::cerr << "bind failed: " << std::strerror(errno) << "\n";
 		close(server_fd);
@@ -49,12 +50,13 @@ int main(int argc, char **argv) {
 
 	//see for any data coming in
 	if(listen(server_fd, 1) < 0) {
-		std::cerr << "listend failed: " << std::strerror(errno) << "\n";
+		std::cerr << "listen failed: " << std::strerror(errno) << "\n";
+		unlink(kSocketPath);
 		close(server_fd);
 		return 1;
 	}
 
-	std::cout << "strategy listening on port " << kSocketPath << "\n";
+	std::cout << "strategy listening on " << kSocketPath << "\n";
 
 	//allow the connection from the sender (client) in
 	int client_fd = accept(server_fd, nullptr, nullptr);
@@ -64,43 +66,44 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	//get data packet prefixed length as uint
-	uint32_t net_length = 0;
-	if(!recv_all(client_fd, &net_length, sizeof(net_length))) {
-		std::cerr << "failed to read message length\n";
-		unlink(kSocketPath);
-		close(client_fd);
-		close(server_fd);
-		return 1;
+	while(true) {
+		//get data length prefix
+		uint32_t net_length = 0;
+		if(!recv_all(client_fd, &net_length, sizeof(net_length))) {
+			std::cout << "connection closed while reading message length\n";
+			break; //if the market process closed
+		}
+
+		//get actual message body
+		uint32_t message_length = ntohl(net_length); //swap endian from network standard to cpu lil endian
+		std::string buffer(message_length, '\0');
+		if(!recv_all(client_fd, buffer.data(), buffer.size())) {
+			std::cout << "connection closed while reading message body\n";
+			break;
+		}
+
+		//the actual event data processing
+		MarketEvent event;
+		if(!event.ParseFromString(buffer)) {
+			std::cerr << "failed to parse MarketEvent\n";
+			break;
+		}
+
+		std::cout
+			<< "seq=" << event.sequence()
+			<< " venue=" << event.venue()
+			<< " symbol=" << event.symbol()
+			<< " t=" << event.event_time_ms()
+			<< " o=" << event.open()
+			<< " h=" << event.high()
+			<< " l=" << event.low()
+			<< " c=" << event.close()
+			<< " v=" << event.volume()
+			<< "\n";
 	}
 
-	uint32_t message_length = ntohl(net_length);
-	std::string buffer(message_length, '\0');
-	//get the actaual data payload not just the meta data
-	if(!recv_all(client_fd, buffer.data(), buffer.size())) {
-		std::cerr << "failed to read message body\n";
-		unlink(kSocketPath);
-		close(client_fd);
-		close(server_fd);
-		return 1;
-	}
-
-	MarketEvent event; //interpret the data as the market data safely
-	if(!event.ParseFromString(buffer)) {
-		std::cerr << "failed to parse MarketEvent\n";
-		unlink(kSocketPath);
-		close(client_fd);
-		close(server_fd);
-		return 1;
-	}
-
-	std::cout << "Recieved MarketEvent\n";
-	std::cout << "Symbol " << event.symbol() << "\n";
-	std::cout << "Price " << event.price() << "\n";
-	std::cout << "Timestamp " << event.timestamp() << "\n";
-
-	unlink(kSocketPath);
 	close(client_fd);
+	unlink(kSocketPath);
 	close(server_fd);
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;

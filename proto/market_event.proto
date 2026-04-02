@@ -1,6 +1,12 @@
 syntax = "proto3";
 message MarketEvent {
-    string symbol = 1;
-    double price = 2;
-    int64 timestamp = 3;
+	uint64 sequence = 1;
+	uint64 event_time_ms = 2;
+	string venue = 3;
+	string symbol = 4;
+	double open = 5;
+	double high = 6;
+	double low = 7;
+	double close = 8;
+	double volume = 9;
 }
