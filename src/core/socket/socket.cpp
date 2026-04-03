@@ -75,11 +75,12 @@ RecvMessageResult Socket::recv_message() {
 	uint32_t net_length = 0;
 	RecvMessageResult result;
 	result.status = recv_all(&net_length, sizeof(net_length));
-	if(result.status == RecvStatus::Error) {return result;}
+	if(result.status != RecvStatus::Ok) {return result;}
 
 	uint32_t length = ntohl(net_length); //swap endian from network standard to cpu lil endian
 	std::string payload(length, '\0');
 	result.status = recv_all(payload.data(), payload.size());
+	if(result.status != RecvStatus::Ok) {return result;}
 	result.payload = payload;
 	return result;
 }

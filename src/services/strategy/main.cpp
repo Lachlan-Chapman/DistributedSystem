@@ -33,11 +33,15 @@ int main(int argc, char **argv) {
 
 	ServerSocket server;
 	if(!server.bind_and_listen(kSocketPath)) {
+		std::cerr << "failed to bind/listen on " << kSocketPath << "\n";
 		return 1;
+	} else {
+		std::cout << "listening on " << kSocketPath << "\n";
 	}
 
 	Socket client = server.accept_client();
 	if(!client.valid()) {
+		std::cerr << "client has invalid fd\n";
 		return 1;
 	}
 
@@ -45,6 +49,13 @@ int main(int argc, char **argv) {
 	while(true) {
 		//get data length prefix
 		auto result = client.recv_message();
+		std::cout << "Status " << static_cast<int>(result.status) << "\n";
+
+		if(result.status == RecvStatus::Eof) {
+			std::cout << "End of file reached\n";
+			break;
+		}
+
 		if(result.status == RecvStatus::Error) {
 			std::cerr << "failed to receive message\n";
 			break;
@@ -56,6 +67,7 @@ int main(int argc, char **argv) {
 			std::cerr << "failed to parse MarketEvent\n";
 			break;
 		}
+
 
 		auto &state = states[event.symbol()];
 		double close = event.close();
@@ -76,8 +88,8 @@ int main(int argc, char **argv) {
 		}
 
 		if(state.streak >= 3) {
-			if(direction == Direction::Up) {std::cout << "BUY " << event.symbol() << "\n";}
-			else if(direction == Direction::Down) {std::cout << "SELL " << event.symbol() << "\n";}
+			if(direction == Direction::Up) {std::cout << "BUY " << event.symbol() << std::endl;}
+			else if(direction == Direction::Down) {std::cout << "SELL " << event.symbol() << std::endl;}
 		}
 
 		state.last_close = close;
@@ -94,6 +106,7 @@ int main(int argc, char **argv) {
 		// 	<< "\n";
 
 	}
+	std::cout << "Server exiting" << std::endl;
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }
