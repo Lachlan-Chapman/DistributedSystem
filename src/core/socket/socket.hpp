@@ -1,0 +1,72 @@
+#include <cstddef> //for std::size_t, great for memory sizes
+#include <sys/types.h> //for ssize_t, needs signed memory size for error handling
+#include <optional>
+#include <string>
+
+enum class RecvStatus {
+	Ok,
+	Eof,
+	Error
+};
+
+struct RecvMessageResult {
+	RecvStatus status = RecvStatus::Error;
+	std::string payload;
+};
+
+//many processes are client and servers, this is why all socket code within 1 hpp file
+class Socket { //instance of a socket connection for 
+public:
+	//any constructors or destructors fail, i wanna kill the process
+	Socket() noexcept = default;
+	~Socket() noexcept;
+	explicit Socket(int fd) noexcept; //prevent Socket = 5 implicit conversion
+
+	//okay to copy directly but only from rvalues where there is still unqiue fd ownership
+	Socket(Socket &&other) noexcept;
+	Socket& operator=(Socket &&other) noexcept;
+
+	Socket(const Socket&) = delete; //no copying so each socket has a unique fd ownership
+	Socket& operator=(const Socket&) = delete; //again no copying of socket instances
+
+	ssize_t send_all(const void *data, std::size_t size);
+	bool send_message(const std::string &payload);
+	ssize_t recv_some(void *buffer, std::size_t size);
+	RecvStatus recv_all(void *buffer, std::size_t size);
+	RecvMessageResult recv_message();
+
+	int fd() const;
+	bool valid() const;
+	void close() noexcept; //if closing shits the bed, terminate the process
+
+protected:
+	void reset(int fd) noexcept;
+	int fd_ = -1; //init with non valid fd
+};
+
+class ClientSocket : public Socket { //since client is 1:1 connection to server per socket, we hold the socket instance within
+public:
+	ClientSocket() noexcept = default;
+	bool connect_to(const char *path); //client socket just needs extended capability to connect
+};
+
+class ServerSocket { //since server sockets are 1:many, this is a socket that creates socket connections (returns the simple socket obj)
+public:
+	ServerSocket() noexcept = default;
+	~ServerSocket() noexcept;
+
+	ServerSocket(ServerSocket &&other) noexcept;
+	ServerSocket& operator=(ServerSocket &&other) noexcept;
+
+	ServerSocket(const ServerSocket&) = delete;
+	ServerSocket& operator=(const ServerSocket&) = delete;
+
+	bool bind_and_listen(const char *path); //listen for connections
+	Socket accept_client(); //accept and create connection to requested connection
+	void close() noexcept;
+	bool valid() const;
+
+private:
+	int fd_ = -1;
+};
+

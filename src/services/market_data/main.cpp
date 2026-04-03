@@ -1,7 +1,5 @@
 #include <arpa/inet.h>
-#include <sys/socket.h>
-#include <sys/un.h>
-#include <unistd.h>
+#include "core/socket/socket.hpp"
 
 #include <cerrno>
 #include <iostream>
@@ -14,6 +12,7 @@
 
 #include "services/market_data/binance_csv_reader.hpp"
 
+
 struct ReplayConfig {
 	std::string csv_path;
 	std::string symbol;
@@ -22,18 +21,6 @@ struct ReplayConfig {
 
 namespace {
 	constexpr char kSocketPath[] = "/tmp/trading.sock" ;
-	//send raw byte stream of size length
-	bool send_all(int fd, const void *buffer, std::size_t length) {
-		const auto *data = static_cast<const char*>(buffer); //take whatever data is passed and make byte arr
-		std::size_t total = 0;
-
-		while(total < length) { //total acts as our ptr inside the total arr
-			ssize_t n = send(fd, data + total, length - total, 0); //send all the bytes but if a subset is sent then we store how many in n
-			if(n <= 0) {return false;} //when n <= 0 means the send failed or the connection closed
-			total += static_cast<std::size_t>(n); //how many bytes have been sent
-		}
-		return true;
-	}
 }
 
 int main(int argc, char **argv) {
@@ -54,22 +41,9 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	//establish socket
-	int sock = socket(AF_UNIX, SOCK_STREAM, 0);
-	if(sock < 0) {
-		std::cerr << "socket failed: " << std::strerror(errno) << "\n";
-		return 1;
-	}
-
-	sockaddr_un addr{};
-	addr.sun_family = AF_UNIX;
-	std::strncpy(addr.sun_path, kSocketPath, sizeof(addr.sun_path) - 1);
-
-	//opens a socket like a file descriptor
-	socklen_t address_length = static_cast<socklen_t>(sizeof(addr));
-	if(connect(sock, reinterpret_cast<sockaddr*>(&addr), address_length) < 0) {
-		std::cerr << "connect failed: " << std::strerror(errno) << "\n";
-		close(sock);
+	ClientSocket client;
+	if(!client.connect_to(kSocketPath)) {
+		std::cerr << "failed to connect to " << kSocketPath << "\n";
 		return 1;
 	}
 
@@ -94,28 +68,19 @@ int main(int argc, char **argv) {
 		std::string payload;
 		if(!event.SerializeToString(&payload)) {
 			std::cerr << "failed to serailize MarketEvent\n";
-			close(sock);
+			client.close();
 			return 1;
 		}
 
-		//how big is our market event struct | send the size as the prefix
-		uint32_t net_length = htonl(static_cast<uint32_t>(payload.size())); //need htonl to make it the right endian (big endian for network is common)
-		if(!send_all(sock, &net_length, sizeof(net_length))) {
-			std::cerr << "failed to send message length\n";
-			close(sock);
-			return 1;
-		}
-
-		//now send the actual struct data not just the size
-		if(!send_all(sock, payload.data(), payload.size())) {
-			std::cerr << "failed to send message payload\n";
-			close(sock);
+		if(!client.send_message(payload)) {
+			std::cerr << "failed to send MarketEvent\n";
+			client.close();
 			return 1;
 		}
 	}
 
 	std::cout << "sent MarketEvent over " << kSocketPath << "\n";
-	close(sock);
+	client.close();
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }

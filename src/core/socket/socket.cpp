@@ -1,0 +1,100 @@
+#include "core/socket/socket.hpp"
+
+#include <sys/socket.h>
+#include <unistd.h>
+
+#include <utility>
+
+#include <iostream>
+
+Socket::Socket(int fd) noexcept
+	: fd_(fd)
+{}
+
+Socket::~Socket() noexcept {
+	close();
+}
+
+Socket::Socket(Socket &&other) noexcept
+	: fd_(other.fd_) 
+{
+	other.fd_ = -1; //take and then ensure the temp value doesnt hold this fd anymore
+}
+
+Socket& Socket::operator=(Socket &&other) noexcept {
+	if(this != &other) {
+		close();
+		fd_ = other.fd_;
+		other.fd_ = -1;
+	}
+	return *this;
+}
+
+ssize_t Socket::send_all(const void *data, std::size_t size) {
+	const char *bytes = static_cast<const char*>(data);
+	std::size_t total_sent = 0;
+	while(total_sent < size) {
+		std::size_t sent = ::send(fd_, bytes + total_sent, size - total_sent, 0);
+		if(sent <= 0) {return sent;}
+		total_sent += static_cast<std::size_t>(sent);
+	}
+	return static_cast<ssize_t>(total_sent);
+}
+
+bool Socket::send_message(const std::string &payload) {
+	//send prefix size
+	uint32_t net_length = htonl(static_cast<uint32_t>(payload.size()));
+	if(send_all(&net_length, sizeof(net_length)) <= 0) {
+		return false;
+	}
+
+	//send message
+	if(send_all(payload.data(), payload.size()) <= 0) {
+		return false;
+	}
+	return true;
+}
+
+ssize_t Socket::recv_some(void *buffer, std::size_t size) {
+	return ::recv(fd_, buffer, size, 0);
+}
+
+RecvStatus Socket::recv_all(void *buffer, std::size_t size) {
+	auto *out = static_cast<char*>(buffer);
+	std::size_t total = 0;
+	while(total < size) {
+		ssize_t byte_count = ::recv(fd_, out + total, size - total, 0);
+		if(byte_count == 0) {return RecvStatus::Eof;}
+		if(byte_count < 0) {return RecvStatus::Error;}
+		total += static_cast<std::size_t>(byte_count);
+	}
+	return RecvStatus::Ok; //reached here to we musta wrote all data to the buffer
+}
+
+RecvMessageResult Socket::recv_message() {
+	uint32_t net_length = 0;
+	RecvMessageResult result;
+	result.status = recv_all(&net_length, sizeof(net_length));
+	if(result.status == RecvStatus::Error) {return result;}
+
+	uint32_t length = ntohl(net_length); //swap endian from network standard to cpu lil endian
+	std::string payload(length, '\0');
+	result.status = recv_all(payload.data(), payload.size());
+	result.payload = payload;
+	return result;
+}
+
+int Socket::fd() const {return fd_;}
+bool Socket::valid() const {return fd_ >= 0;}
+
+void Socket::close() noexcept {
+	if(valid()) {
+		::close(fd_);
+		fd_ = -1;
+	}
+}
+
+void Socket::reset(int fd) noexcept {
+	close();
+	fd_ = fd;
+}

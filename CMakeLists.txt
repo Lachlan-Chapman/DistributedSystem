@@ -59,6 +59,14 @@ target_include_directories(PROTO_LIBRARY_SIGNAL PUBLIC
 	${GENERATED_DIRECTORY}/proto
 )
 
+#making libraries as a composite of several cpp files to easily link
+add_library(core_socket
+	src/core/socket/socket.cpp
+	src/core/socket/server_socket.cpp
+	src/core/socket/client_socket.cpp
+)
+target_include_directories(core_socket PUBLIC ${CMAKE_SOURCE_DIR}/src)
+
 #compile and link with needed libraries
 add_executable(market_data
 	src/services/market_data/main.cpp
@@ -67,9 +75,11 @@ add_executable(market_data
 target_include_directories(market_data PRIVATE ${CMAKE_SOURCE_DIR}/src) #make sure its aware of the hpp location
 target_compile_definitions(market_data PRIVATE PROJECT_ROOT="${CMAKE_SOURCE_DIR}")
 target_link_libraries(market_data PRIVATE PROTO_LIBRARY_MARKET) #once the executable exists, we say btw link with this library
+target_link_libraries(market_data PRIVATE core_socket)
 
 add_executable(strategy 
 	src/services/strategy/main.cpp
 )
 target_link_libraries(strategy PRIVATE PROTO_LIBRARY_MARKET)
 target_link_libraries(strategy PRIVATE PROTO_LIBRARY_SIGNAL)
+target_link_libraries(strategy PRIVATE core_socket)

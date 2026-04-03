@@ -1,12 +1,12 @@
 #include <arpa/inet.h>
-#include <sys/socket.h>
-#include <sys/un.h>
-#include <unistd.h>
+#include "core/socket/socket.hpp"
 
 #include <cerrno>
 #include <cstring>
-#include <string>
 #include <iostream>
+#include <string>
+#include <unordered_map>
+#include <unistd.h>
 
 #include <market_event.pb.h>
 
@@ -24,82 +24,35 @@ struct SymbolState {
 };
 
 namespace {
-	constexpr char kSocketPath[] = "/tmp/trading.sock" ;
-	bool recv_all(int fd, void *buffer, std::size_t length) {
-		auto *out = static_cast<char*>(buffer); //whatever is stored is as a byte arr, needs to be interpreted externally
-		std::size_t total = 0; //ptr inside the recieved arr
-
-		while(total < length) {
-			ssize_t n = recv(fd, out + total, length - total, 0); //try and read in all data, but if a subset is read then store how many bytes were read
-			if(n <= 0) {return false;}
-			total += static_cast<std::size_t>(n);
-		}
-		return true;
-	}
+	constexpr char kSocketPath[] = "/tmp/trading.sock";
 }
 
 
 int main(int argc, char **argv) {
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 
-	//establish connection with existing market process
-	int server_fd = socket(AF_UNIX, SOCK_STREAM, 0);
-	if(server_fd < 0) {
-		std::cerr << "socket failed: " << std::strerror(errno) << "\n";
+	ServerSocket server;
+	if(!server.bind_and_listen(kSocketPath)) {
 		return 1;
 	}
 
-	sockaddr_un addr{};
-	addr.sun_family = AF_UNIX;
-	std::strncpy(addr.sun_path, kSocketPath, sizeof(addr.sun_path) - 1);
-	
-	unlink(kSocketPath); //ensure the file isnt already opened
-
-	if(bind(server_fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
-		std::cerr << "bind failed: " << std::strerror(errno) << "\n";
-		close(server_fd);
+	Socket client = server.accept_client();
+	if(!client.valid()) {
 		return 1;
 	}
-
-	//see for any data coming in
-	if(listen(server_fd, 1) < 0) {
-		std::cerr << "listen failed: " << std::strerror(errno) << "\n";
-		unlink(kSocketPath);
-		close(server_fd);
-		return 1;
-	}
-
-	std::cout << "strategy listening on " << kSocketPath << "\n";
-
-	//allow the connection from the sender (client) in
-	int client_fd = accept(server_fd, nullptr, nullptr);
-	if(client_fd < 0) {
-		std::cerr << "accept failed: " << std::strerror(errno) << "\n";
-		close(server_fd);
-		return 1;
-	}
-
 
 	std::unordered_map<std::string, SymbolState> states;
 	while(true) {
 		//get data length prefix
-		uint32_t net_length = 0;
-		if(!recv_all(client_fd, &net_length, sizeof(net_length))) {
-			std::cout << "connection closed while reading message length\n";
-			break; //if the market process closed
-		}
-
-		//get actual message body
-		uint32_t message_length = ntohl(net_length); //swap endian from network standard to cpu lil endian
-		std::string buffer(message_length, '\0');
-		if(!recv_all(client_fd, buffer.data(), buffer.size())) {
-			std::cout << "connection closed while reading message body\n";
+		auto result = client.recv_message();
+		if(result.status == RecvStatus::Error) {
+			std::cerr << "failed to receive message\n";
 			break;
 		}
 
 		//the actual event data processing
 		MarketEvent event;
-		if(!event.ParseFromString(buffer)) {
+		if(!event.ParseFromString(result.payload)) {
 			std::cerr << "failed to parse MarketEvent\n";
 			break;
 		}
@@ -128,7 +81,6 @@ int main(int argc, char **argv) {
 		}
 
 		state.last_close = close;
-
 		// std::cout
 		// 	<< "seq=" << event.sequence()
 		// 	<< " venue=" << event.venue()
@@ -140,11 +92,8 @@ int main(int argc, char **argv) {
 		// 	<< " c=" << event.close()
 		// 	<< " v=" << event.volume()
 		// 	<< "\n";
-	}
 
-	close(client_fd);
-	unlink(kSocketPath);
-	close(server_fd);
+	}
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }
