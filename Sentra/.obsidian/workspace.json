@@ -11,12 +11,14 @@
             "id": "1e73d2e86d759b0f",
             "type": "leaf",
             "state": {
-              "type": "diagram",
+              "type": "markdown",
               "state": {
-                "file": "Implementation/3. Topology.svg"
+                "file": "TODO.md",
+                "mode": "source",
+                "source": false
               },
               "icon": "lucide-file",
-              "title": "3. Topology"
+              "title": "TODO"
             }
           },
           {
@@ -106,7 +108,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Implementation/3. Topology.svg",
+                "file": "TODO.md",
                 "collapseAll": true,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -116,7 +118,7 @@
                 "unlinkedCollapsed": true
               },
               "icon": "links-coming-in",
-              "title": "Backlinks for 3. Topology"
+              "title": "Backlinks for TODO"
             }
           },
           {
@@ -196,9 +198,9 @@
   },
   "active": "1e73d2e86d759b0f",
   "lastOpenFiles": [
+    "Implementation/3. Topology.svg",
     "TODO.md",
     "TODO_LONG.md",
-    "Implementation/3. Topology.svg",
     "Planning/7. Infrastructure/Repo Structure.md",
     "Implementation/1. Message Contracts.md",
     "Implementation/3. Topology.md",
@@ -226,7 +228,6 @@
     "Planning/0. Plan Of Plan.md",
     "Welcome.md",
     "Planning/7. Infrastructure/Repo.md",
-    "Planning/7. Infrastructure/Languages.md",
     "Planning/7. Infrastructure",
     "Planning"
   ]

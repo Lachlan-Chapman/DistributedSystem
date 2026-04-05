@@ -35,13 +35,17 @@ kill_process() {
 		echo "Stopping ${name} (${pid})"
 		kill "${pid}" || true #try to kill the process || true makes it not error if the kill fails
 	fi
-	#rm -f "${RUN_DIR}/${name}.pid"
+	rm -f "${RUN_DIR}/${name}.pid"
 }
 
 cleanup() {
 	#if market pid string is non empty and kill -0 doesnt work 2>/dev/null hides the error
 	kill_process "market" "${MARKET_PID}"
 	kill_process "strategy" "${STRATEGY_PID}"
+	kill_process "risk" "${RISK_PID}"
+	kill_process "order" "${ORDER_PID}"
+	kill_process "executor" "${EXECUTOR_PID}"
+	kill_process "portfolio" "${PORTFOLIO_PID}"
 }
 
 trap cleanup EXIT INT TERM #when the script exits or gets Ctrl+C (INT) OR termination (TERM) run clean up. So catch these signals and callback cleanup()
