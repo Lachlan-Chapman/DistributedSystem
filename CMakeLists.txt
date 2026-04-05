@@ -88,14 +88,14 @@ add_library(core_socket
 target_include_directories(core_socket PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
 #compile and link with needed libraries
-add_executable(market_data
-	src/services/market_data/main.cpp
-	src/services/market_data/binance_csv_reader.cpp
+add_executable(market
+	src/services/market/main.cpp
+	src/services/market/binance_csv_reader.cpp
 )
-target_include_directories(market_data PRIVATE ${CMAKE_SOURCE_DIR}/src) #make sure its aware of the hpp location
-target_compile_definitions(market_data PRIVATE PROJECT_ROOT="${CMAKE_SOURCE_DIR}")
-target_link_libraries(market_data PRIVATE PROTO_LIBRARY_MARKET) #once the executable exists, we say btw link with this library
-target_link_libraries(market_data PRIVATE core_socket)
+target_include_directories(market PRIVATE ${CMAKE_SOURCE_DIR}/src) #make sure its aware of the hpp location
+target_compile_definitions(market PRIVATE PROJECT_ROOT="${CMAKE_SOURCE_DIR}")
+target_link_libraries(market PRIVATE PROTO_LIBRARY_MARKET) #once the executable exists, we say btw link with this library
+target_link_libraries(market PRIVATE core_socket)
 
 add_executable(strategy 
 	src/services/strategy/main.cpp
@@ -108,4 +108,24 @@ add_executable(risk
 	src/services/risk/main.cpp
 )
 target_link_libraries(risk PRIVATE PROTO_LIBRARY_SIGNAL)
+target_link_libraries(risk PRIVATE PROTO_LIBRARY_STUB)
 target_link_libraries(risk PRIVATE core_socket)
+
+add_executable(order
+	src/services/order/main.cpp
+)
+target_link_libraries(order PRIVATE PROTO_LIBRARY_STUB)
+target_link_libraries(order PRIVATE core_socket)
+
+add_executable(executor
+	src/services/executor/main.cpp
+)
+target_link_libraries(executor PRIVATE PROTO_LIBRARY_STUB)
+target_link_libraries(executor PRIVATE core_socket)
+
+add_executable(portfolio
+	src/services/portfolio/main.cpp
+)
+target_link_libraries(portfolio PRIVATE PROTO_LIBRARY_STUB)
+target_link_libraries(portfolio PRIVATE core_socket)
+

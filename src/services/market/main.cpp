@@ -8,7 +8,7 @@
 
 #include <market_event.pb.h>
 
-#include "services/market_data/binance_csv_reader.hpp"
+#include "services/market/binance_csv_reader.hpp"
 
 
 struct ReplayConfig {
@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	const char *csv_path = argv[1];
-	const char *downstream_socket_path = argv[2];
+	const char *outbound_path = argv[2];
 
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 	std::string project_root = PROJECT_ROOT;
@@ -40,9 +40,9 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	PipelineChannel pipeline_channel;
-	if(!pipeline_channel.connect_downstream(downstream_socket_path)) {
-		std::cerr << "failed to connect to " << downstream_socket_path << "\n";
+	auto pipeline_channel = PipelineChannel::create(nullptr, outbound_path);
+	if(!pipeline_channel) {
+		std::cerr << "failed to create pipeline channel" << std::endl;
 		return 1;
 	}
 
@@ -66,20 +66,20 @@ int main(int argc, char **argv) {
 
 		std::string payload;
 		if(!event.SerializeToString(&payload)) {
-			std::cerr << "failed to serailize MarketEvent\n";
-			pipeline_channel.close();
+			std::cerr << "failed to serailize MarketEvent" << std::endl;
+			pipeline_channel->close();
 			return 1;
 		}
 
-		if(!pipeline_channel.send_message(payload)) {
-			std::cerr << "failed to send MarketEvent\n";
-			pipeline_channel.close();
+		if(!pipeline_channel->send_message(payload)) {
+			std::cerr << "failed to send MarketEvent" << std::endl;;
+			pipeline_channel->close();
 			return 1;
 		}
 	}
 
-	std::cout << "sent MarketEvent over " << downstream_socket_path << "\n";
-	pipeline_channel.close();
+	std::cout << "sent MarketEvent over " << outbound_path << std::endl;
+	pipeline_channel->close();
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }

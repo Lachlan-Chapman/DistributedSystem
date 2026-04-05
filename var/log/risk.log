@@ -1,4 +1,3 @@
-listening on /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/strategy_to_risk.sock
 1767347520000000 2
 1767348480000000 1
 1767349560000000 2
@@ -1964,4 +1963,4 @@ listening on /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/str
 1769901600000000 1
 1769901660000000 1
 End of file reached
-risk strategy
+Risk Exiting

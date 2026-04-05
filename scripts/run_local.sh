@@ -14,16 +14,19 @@ mkdir -p "${RUN_DIR}" "${LOG_DIR}" #dont error if they exist -p
 #socket file creations
 SOCKET_DIR="${ROOT_DIR}/var/run/sockets"
 mkdir -p "${SOCKET_DIR}"
-MARKET_TO_STRATEGY_SOCK="${SOCKET_DIR}/market_to_strategy.sock"
-STRATEGY_TO_RISK_SOCK="${SOCKET_DIR}/strategy_to_risk.sock"
-RISK_TO_ORDER_SOCK="${SOCKET_DIR}/risk_to_order.sock"
-ORDER_TO_EXECUTOR_SOCK="${SOCKET_DIR}/order_to_executor.sock"
 EXECUTOR_TO_PORTFOLIO_SOCK="${SOCKET_DIR}/executor_to_portfolio.sock"
+ORDER_TO_EXECUTOR_SOCK="${SOCKET_DIR}/order_to_executor.sock"
+RISK_TO_ORDER_SOCK="${SOCKET_DIR}/risk_to_order.sock"
+STRATEGY_TO_RISK_SOCK="${SOCKET_DIR}/strategy_to_risk.sock"
+MARKET_TO_STRATEGY_SOCK="${SOCKET_DIR}/market_to_strategy.sock"
 
 #process information
+PORTFOLIO_PID=""
+EXECUTOR_PID=""
+ORDER_PID=""
+RISK_PID=""
 STRATEGY_PID=""
 MARKET_PID=""
-RISK_PID=""
 
 kill_process() {
 	local name="$1"
@@ -32,12 +35,12 @@ kill_process() {
 		echo "Stopping ${name} (${pid})"
 		kill "${pid}" || true #try to kill the process || true makes it not error if the kill fails
 	fi
-	rm -f "${RUN_DIR}/${name}.pid"
+	#rm -f "${RUN_DIR}/${name}.pid"
 }
 
 cleanup() {
 	#if market pid string is non empty and kill -0 doesnt work 2>/dev/null hides the error
-	kill_process "market_data" "${MARKET_PID}"
+	kill_process "market" "${MARKET_PID}"
 	kill_process "strategy" "${STRATEGY_PID}"
 }
 
@@ -61,6 +64,43 @@ wait_for_process_startup() {
 		exit 1
 	fi
 }
+#PORTFOLIO START
+rm -f "${EXECUTOR_TO_PORTFOLIO_SOCK}"
+
+"${BIN_DIR}/portfolio" \
+"${EXECUTOR_TO_PORTFOLIO_SOCK}" \
+> "${LOG_DIR}/portfolio.log" 2>&1 &
+
+PORTFOLIO_PID=$!
+echo "${PORTFOLIO_PID}" > "${RUN_DIR}/portfolio.pid"
+
+wait_for_process_startup "${EXECUTOR_TO_PORTFOLIO_SOCK}"
+
+#EXECUTOR START
+rm -f "${ORDER_TO_EXECUTOR_SOCK}"
+
+"${BIN_DIR}/executor" \
+"${ORDER_TO_EXECUTOR_SOCK}" \
+"${EXECUTOR_TO_PORTFOLIO_SOCK}" \
+> "${LOG_DIR}/executor.log" 2>&1 &
+
+EXECUTOR_PID=$!
+echo "${EXECUTOR_PID}" > "${RUN_DIR}/executor.pid"
+
+wait_for_process_startup "${ORDER_TO_EXECUTOR_SOCK}"
+
+#ORDER START
+rm -f "${RISK_TO_ORDER_SOCK}"
+
+"${BIN_DIR}/order" \
+"${RISK_TO_ORDER_SOCK}" \
+"${ORDER_TO_EXECUTOR_SOCK}" \
+> "${LOG_DIR}/order.log" 2>&1 &
+
+ORDER_PID=$!
+echo "${ORDER_PID}" > "${RUN_DIR}/order.pid"
+
+wait_for_process_startup "${RISK_TO_ORDER_SOCK}"
 
 #RISK START
 rm -f "${STRATEGY_TO_RISK_SOCK}"
@@ -93,14 +133,18 @@ CSV_PATH="${CSV_PATH:-${ROOT_DIR}/data/binance/BTCUSD-1m-2026-01.csv}"
 SYMBOL="${SYMBOL:-BTCUSDT}"
 SPEED="${SPEED:-0.0}"
 
-"${BIN_DIR}/market_data" \
+"${BIN_DIR}/market" \
 "${CSV_PATH}" \
 "${MARKET_TO_STRATEGY_SOCK}" \
-> "${LOG_DIR}/market_data.log" 2>&1 & 
+> "${LOG_DIR}/market.log" 2>&1 & 
 
 MARKET_PID=$!
-echo "${MARKET_PID}" > "${RUN_DIR}/market_data.pid"
+echo "${MARKET_PID}" > "${RUN_DIR}/market.pid"
 
 #WAIT FOR PIPELINE TO FINISH
 wait "${MARKET_PID}"
 wait "${STRATEGY_PID}"
+wait "${RISK_PID}"
+wait "${ORDER_PID}"
+wait "${EXECUTOR_PID}"
+wait "${PORTFOLIO_PID}"

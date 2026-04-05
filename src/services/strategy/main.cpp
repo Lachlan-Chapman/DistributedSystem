@@ -29,34 +29,24 @@ int main(int argc, char **argv) {
 		std::cerr << "Expected 2 args | Recieved " << argc << std::endl;
 		return 1;
 	}
-	const char *upstream_socket_path = argv[1];
-	const char *downstream_socket_path = argv[2];
+	const char *inbound_path = argv[1];
+	const char *outbound_path = argv[2];
 
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 
-	PipelineChannel pipeline_channel;
+	auto pipeline_channel = PipelineChannel::create(inbound_path, outbound_path);
 	
-	if(!pipeline_channel.bind_and_accept(upstream_socket_path)) {
-		std::cerr << "failed to bind/listen on " << upstream_socket_path << std::endl;
-		pipeline_channel.close();
+	if(!pipeline_channel) {
+		std::cerr << "failed to create pipeline channel" << std::endl;
 		return 1;
-	} else {
-		std::cout << "listening on " << upstream_socket_path << "\n";
 	}
 
-	if(!pipeline_channel.connect_downstream(downstream_socket_path)) {
-		std::cerr << "failed to connect to " << downstream_socket_path << std::endl;
-		pipeline_channel.close();
-		return 1;
-	} else {
-		std::cout << "sending on " << downstream_socket_path << "\n";
-	}
 
 	std::unordered_map<std::string, SymbolState> states;
 	std::uint64_t sequence = 1;
 	while(true) {
 		//get data length prefix
-		auto result = pipeline_channel.recv_message();
+		auto result = pipeline_channel->recv_message();
 
 		if(result.status == RecvStatus::Eof) {
 			std::cout << "End of file reached\n";
@@ -65,14 +55,14 @@ int main(int argc, char **argv) {
 
 		if(result.status == RecvStatus::Error) {
 			std::cerr << "failed to receive message\n";
-			break;
+			return 1;
 		}
 
 		//the actual event data processing
 		MarketEvent event;
 		if(!event.ParseFromString(result.payload)) {
 			std::cerr << "failed to parse MarketEvent\n";
-			break;
+			return 1;
 		}
 
 
@@ -112,19 +102,19 @@ int main(int argc, char **argv) {
 		std::string payload;
 		if(!signal.SerializeToString(&payload)) {
 			std::cerr << "failed to serialize SignalEvent\n";
-			pipeline_channel.close();
+			pipeline_channel->close();
 			return 1;
 		}
 		if(action != SignalEvent_Action::SignalEvent_Action_ACTION_UNSPECIFIED) {
-			if(!pipeline_channel.send_message(payload)) {
+			if(!pipeline_channel->send_message(payload)) {
 				std::cerr << "failed to send SignalEvent\n";
-				pipeline_channel.close();
+				pipeline_channel->close();
 				return 1;
 			}
 		}
 	}
 	std::cout << "strategy exiting" << std::endl;
-	pipeline_channel.close();
+	pipeline_channel->close();
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }
