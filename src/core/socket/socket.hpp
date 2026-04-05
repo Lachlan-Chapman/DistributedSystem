@@ -3,6 +3,14 @@
 #include <optional>
 #include <string>
 
+namespace socket_paths {
+	inline constexpr char kMarketToStrategy[] = "market_to_strategy.sock";
+	inline constexpr char kStrategyToRisk[] = "strategy_to_risk";
+	inline constexpr char kRiskToOrder[] = "risk_to_order.sock";
+	inline constexpr char kOrderToExecutor[] = "order_to_executor.sock";
+	inline constexpr char kExecutorToPortfolio[] = "executor_to_portfolio.sock";
+}
+
 enum class RecvStatus {
 	Ok,
 	Eof,

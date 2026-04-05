@@ -1,0 +1,10 @@
+- [ ] Finish local process orchestration so the whole system runs cleanly end-to-end
+- [ ] Add clear service lifecycle logs and basic config surfaces
+- [ ] Define `SignalEvent` and make `strategy` publish it
+- [ ] Add a `manager` service that receives signals
+- [ ] Define the manager’s output events and responsibilities
+- [ ] Sketch portfolio state from the manager backwards
+- [ ] Identify what market, signal, and execution fields portfolio logic actually needs
+- [ ] Refine upstream message schemas based on those portfolio requirements
+- [ ] Add simple simulated fills and position tracking
+- [ ] Add PnL and portfolio reporting once the event flow is stable

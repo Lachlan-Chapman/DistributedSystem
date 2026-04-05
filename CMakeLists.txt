@@ -15,12 +15,27 @@ set(GENERATED_DIRECTORY ${CMAKE_BINARY_DIR}/generated)
 #use protobuf package
 find_package(Protobuf REQUIRED)
 find_package(absl REQUIRED) #googles support cpp lib
+set(PROTO_STUB_EVENT ${CMAKE_SOURCE_DIR}/proto/stub_event.proto)
 set(PROTO_MARKET_EVENT ${CMAKE_SOURCE_DIR}/proto/market_event.proto) #for the market event struct
 set(PROTO_SIGNAL_EVENT ${CMAKE_SOURCE_DIR}/proto/signal_event.proto)
 
 file(MAKE_DIRECTORY ${GENERATED_DIRECTORY}) #make sure the generated folder exists
 
 #create libraries for the #include to work in each file
+add_library(PROTO_LIBRARY_STUB ${PROTO_STUB_EVENT})
+target_link_libraries(PROTO_LIBRARY_STUB PUBLIC
+	protobuf::libprotobuf
+	absl::log
+	absl::check
+	absl::base
+	absl::strings
+) #build the library and link it with our defined library
+protobuf_generate( #run protoc for us
+	TARGET PROTO_LIBRARY_STUB #where the file is
+	LANGUAGE cpp #we want it to cpp
+	PROTOC_OUT_DIR ${GENERATED_DIRECTORY} #required arg so PROTOC_OUT_DIR is NEEDED
+)
+
 add_library(PROTO_LIBRARY_MARKET ${PROTO_MARKET_EVENT})
 target_link_libraries(PROTO_LIBRARY_MARKET PUBLIC
 	protobuf::libprotobuf
@@ -50,6 +65,10 @@ protobuf_generate( #run protoc for us
 )
 
 #create library vars to access
+target_include_directories(PROTO_LIBRARY_STUB PUBLIC 
+	${GENERATED_DIRECTORY}
+	${GENERATED_DIRECTORY}/proto
+)
 target_include_directories(PROTO_LIBRARY_MARKET PUBLIC 
 	${GENERATED_DIRECTORY}
 	${GENERATED_DIRECTORY}/proto
@@ -64,6 +83,7 @@ add_library(core_socket
 	src/core/socket/socket.cpp
 	src/core/socket/server_socket.cpp
 	src/core/socket/client_socket.cpp
+	src/core/socket/pipeline_channel.cpp
 )
 target_include_directories(core_socket PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
@@ -83,3 +103,9 @@ add_executable(strategy
 target_link_libraries(strategy PRIVATE PROTO_LIBRARY_MARKET)
 target_link_libraries(strategy PRIVATE PROTO_LIBRARY_SIGNAL)
 target_link_libraries(strategy PRIVATE core_socket)
+
+add_executable(risk
+	src/services/risk/main.cpp
+)
+target_link_libraries(risk PRIVATE PROTO_LIBRARY_SIGNAL)
+target_link_libraries(risk PRIVATE core_socket)

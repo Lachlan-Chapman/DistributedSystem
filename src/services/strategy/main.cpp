@@ -1,14 +1,14 @@
 #include <arpa/inet.h>
-#include "core/socket/socket.hpp"
+#include "core/socket/pipeline_channel.hpp"
 
+#include <iostream>
 #include <cerrno>
 #include <cstring>
-#include <iostream>
 #include <string>
 #include <unordered_map>
-#include <unistd.h>
 
 #include <market_event.pb.h>
+#include <signal_event.pb.h>
 
 enum class Direction {
 	None,
@@ -23,33 +23,40 @@ struct SymbolState {
 	int streak = 0;
 };
 
-namespace {
-	constexpr char kSocketPath[] = "/tmp/trading.sock";
-}
-
 
 int main(int argc, char **argv) {
+	if(argc != 3) {
+		std::cerr << "Expected 2 args | Recieved " << argc << std::endl;
+		return 1;
+	}
+	const char *upstream_socket_path = argv[1];
+	const char *downstream_socket_path = argv[2];
+
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 
-	ServerSocket server;
-	if(!server.bind_and_listen(kSocketPath)) {
-		std::cerr << "failed to bind/listen on " << kSocketPath << "\n";
+	PipelineChannel pipeline_channel;
+	
+	if(!pipeline_channel.bind_and_accept(upstream_socket_path)) {
+		std::cerr << "failed to bind/listen on " << upstream_socket_path << std::endl;
+		pipeline_channel.close();
 		return 1;
 	} else {
-		std::cout << "listening on " << kSocketPath << "\n";
+		std::cout << "listening on " << upstream_socket_path << "\n";
 	}
 
-	Socket client = server.accept_client();
-	if(!client.valid()) {
-		std::cerr << "client has invalid fd\n";
+	if(!pipeline_channel.connect_downstream(downstream_socket_path)) {
+		std::cerr << "failed to connect to " << downstream_socket_path << std::endl;
+		pipeline_channel.close();
 		return 1;
+	} else {
+		std::cout << "sending on " << downstream_socket_path << "\n";
 	}
 
 	std::unordered_map<std::string, SymbolState> states;
+	std::uint64_t sequence = 1;
 	while(true) {
 		//get data length prefix
-		auto result = client.recv_message();
-		std::cout << "Status " << static_cast<int>(result.status) << "\n";
+		auto result = pipeline_channel.recv_message();
 
 		if(result.status == RecvStatus::Eof) {
 			std::cout << "End of file reached\n";
@@ -87,26 +94,37 @@ int main(int argc, char **argv) {
 			state.last_direction = direction;
 		}
 
+		SignalEvent_Action action = SignalEvent_Action::SignalEvent_Action_ACTION_UNSPECIFIED;
 		if(state.streak >= 3) {
-			if(direction == Direction::Up) {std::cout << "BUY " << event.symbol() << std::endl;}
-			else if(direction == Direction::Down) {std::cout << "SELL " << event.symbol() << std::endl;}
+			if(direction == Direction::Up) {action = SignalEvent_Action::SignalEvent_Action_BUY;}
+			else if(direction == Direction::Down) {action = SignalEvent_Action::SignalEvent_Action_SELL;}
 		}
 
 		state.last_close = close;
-		// std::cout
-		// 	<< "seq=" << event.sequence()
-		// 	<< " venue=" << event.venue()
-		// 	<< " symbol=" << event.symbol()
-		// 	<< " t=" << event.event_time_ms()
-		// 	<< " o=" << event.open()
-		// 	<< " h=" << event.high()
-		// 	<< " l=" << event.low()
-		// 	<< " c=" << event.close()
-		// 	<< " v=" << event.volume()
-		// 	<< "\n";
+		SignalEvent signal;
+		signal.set_sequence(sequence++);
+		signal.set_event_time_ms(event.event_time_ms());
+		signal.set_symbol(event.symbol());
+		signal.set_action(action);
+		signal.set_close(event.close());
+		signal.set_streak(state.streak);
 
+		std::string payload;
+		if(!signal.SerializeToString(&payload)) {
+			std::cerr << "failed to serialize SignalEvent\n";
+			pipeline_channel.close();
+			return 1;
+		}
+		if(action != SignalEvent_Action::SignalEvent_Action_ACTION_UNSPECIFIED) {
+			if(!pipeline_channel.send_message(payload)) {
+				std::cerr << "failed to send SignalEvent\n";
+				pipeline_channel.close();
+				return 1;
+			}
+		}
 	}
-	std::cout << "Server exiting" << std::endl;
+	std::cout << "strategy exiting" << std::endl;
+	pipeline_channel.close();
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }

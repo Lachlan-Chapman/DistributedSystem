@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+message SignalEvent {
+	enum Action {
+		ACTION_UNSPECIFIED = 0;
+		BUY = 1;
+		SELL = 2;
+		HOLD = 3;
+	}
+
+	uint64 sequence = 1;
+	uint64 event_time_ms = 2;
+	string symbol = 3;
+	Action action = 4;
+	double close = 5;
+	int32 streak = 6;
+}

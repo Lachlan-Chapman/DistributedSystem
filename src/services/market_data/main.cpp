@@ -1,12 +1,10 @@
 #include <arpa/inet.h>
-#include "core/socket/socket.hpp"
+#include "core/socket/pipeline_channel.hpp"
 
 #include <cerrno>
 #include <iostream>
 #include <cstring>
 #include <string>
-
-#include <filesystem>
 
 #include <market_event.pb.h>
 
@@ -19,20 +17,21 @@ struct ReplayConfig {
 	double speed = 0.0; //0.0 = no sleep / max speed
 };
 
-namespace {
-	constexpr char kSocketPath[] = "/tmp/trading.sock" ;
-}
-
 int main(int argc, char **argv) {
+	if(argc != 3) {
+		std::cerr << "Expected 2 args | Recieved " << argc << std::endl;
+		return 1;
+	}
+	const char *csv_path = argv[1];
+	const char *downstream_socket_path = argv[2];
+
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 	std::string project_root = PROJECT_ROOT;
 	ReplayConfig config {
-		.csv_path = project_root + "/data/binance/BTCUSD-1m-2026-01.csv",
+		.csv_path = csv_path,
 		.symbol = "BTCUSDT",
 		.speed = 0.0
 	};
-	std::cout << "cwd: " << std::filesystem::current_path() << "\n";
-	std::cout << "trying: " << config.csv_path << "\n";
 
 
 	BinanceCsvReader reader(config.csv_path, config.symbol);
@@ -41,9 +40,9 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	ClientSocket client;
-	if(!client.connect_to(kSocketPath)) {
-		std::cerr << "failed to connect to " << kSocketPath << "\n";
+	PipelineChannel pipeline_channel;
+	if(!pipeline_channel.connect_downstream(downstream_socket_path)) {
+		std::cerr << "failed to connect to " << downstream_socket_path << "\n";
 		return 1;
 	}
 
@@ -68,19 +67,19 @@ int main(int argc, char **argv) {
 		std::string payload;
 		if(!event.SerializeToString(&payload)) {
 			std::cerr << "failed to serailize MarketEvent\n";
-			client.close();
+			pipeline_channel.close();
 			return 1;
 		}
 
-		if(!client.send_message(payload)) {
+		if(!pipeline_channel.send_message(payload)) {
 			std::cerr << "failed to send MarketEvent\n";
-			client.close();
+			pipeline_channel.close();
 			return 1;
 		}
 	}
 
-	std::cout << "sent MarketEvent over " << kSocketPath << "\n";
-	client.close();
+	std::cout << "sent MarketEvent over " << downstream_socket_path << "\n";
+	pipeline_channel.close();
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }

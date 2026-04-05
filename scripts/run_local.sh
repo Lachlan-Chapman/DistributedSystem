@@ -2,77 +2,105 @@
 #pls exit on any error -e, undefined var -u and pipeline failures -o
 set -euo pipefail
 
-
+#config paths
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" #setting and storing the root dir
 BUILD_DIR="${ROOT_DIR}/build"
 BIN_DIR="${BUILD_DIR}/bin"
+
 RUN_DIR="${ROOT_DIR}/var/run"
 LOG_DIR="${ROOT_DIR}/var/log"
+mkdir -p "${RUN_DIR}" "${LOG_DIR}" #dont error if they exist -p
 
-SOCKET_PATH="${SOCKET_PATH:-/tmp/trading.sock}" #set default socket path unless caller overrides it
-CSV_PATH="${CSV_PATH:-${ROOT_DIR}/data/binance/BTCUSD -1m-2026-01.csv}"
-SYMBOL="${SYMBOL:-BTCUSDT}"
-SPEED="${SPEED:-0.0}"
+#socket file creations
+SOCKET_DIR="${ROOT_DIR}/var/run/sockets"
+mkdir -p "${SOCKET_DIR}"
+MARKET_TO_STRATEGY_SOCK="${SOCKET_DIR}/market_to_strategy.sock"
+STRATEGY_TO_RISK_SOCK="${SOCKET_DIR}/strategy_to_risk.sock"
+RISK_TO_ORDER_SOCK="${SOCKET_DIR}/risk_to_order.sock"
+ORDER_TO_EXECUTOR_SOCK="${SOCKET_DIR}/order_to_executor.sock"
+EXECUTOR_TO_PORTFOLIO_SOCK="${SOCKET_DIR}/executor_to_portfolio.sock"
 
+#process information
 STRATEGY_PID=""
 MARKET_PID=""
+RISK_PID=""
 
-mkdir -p "${RUN_DIR}" "${LOG_DIR}" #dont error if they exist -p
+kill_process() {
+	local name="$1"
+	local pid="$2"
+	if [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
+		echo "Stopping ${name} (${pid})"
+		kill "${pid}" || true #try to kill the process || true makes it not error if the kill fails
+	fi
+	rm -f "${RUN_DIR}/${name}.pid"
+}
 
 cleanup() {
 	#if market pid string is non empty and kill -0 doesnt work 2>/dev/null hides the error
-	if [[ -n "${MARKET_PID}" ]] && kill -0 "${MARKET_PID}" 2>/dev/null; then
-		kill "${MARKET_PID}" || true #try to kill the process || true makes it not error if the kill fails
-	fi
-
-	if [[ -n "${STRATEGY_PID}" ]] && kill -0 "${STRATEGY_PID}" 2>/dev/null; then
-		kill "${STRATEGY_PID}" || true #try to kill the process || true makes it not error if the kill fails
-	fi
-
-	rm -f "${RUN_DIR}/strategy.pid" "${RUN_DIR}/market_data.pid" #remove if exists without complaint the pid files
-	rm -f "${SOCKET_PATH}"
+	kill_process "market_data" "${MARKET_PID}"
+	kill_process "strategy" "${STRATEGY_PID}"
 }
 
 trap cleanup EXIT INT TERM #when the script exits or gets Ctrl+C (INT) OR termination (TERM) run clean up. So catch these signals and callback cleanup()
 
+#run cmake
 cmake -S "${ROOT_DIR}" -B "${BUILD_DIR}" #simple configure the cmake project with the source dir -S and build dir -B
 cmake --build "${BUILD_DIR}" #build binaries into the build dir
 
-rm -f "${SOCKET_PATH}" #remove the socket file
-"${BIN_DIR}/strategy" > "${LOG_DIR}/strategy.log" 2>&1 & 
-#start the strat process and put stdout into the strategy log and 2>&1 also put stderr as the same place as stdout
-#& runs the process in the background
+#START PIPELINE BACK TO FRONT
+wait_for_process_startup() {
+	#wait for strategy to start properly
+	upstream_socket=$1
+	for _ in {1..50}; do
+		[[ -S "${upstream_socket}" ]] && break
+		sleep 0.1
+	done
 
-STRATEGY_PID=$! #means assign the pid of the most recently created background process
-
-echo "${STRATEGY_PID}" > "${RUN_DIR}/strategy.pid"
-
-for _ in {1..50}; do #run 50 times
-	if ! kill -0 "${STRATEGY_PID}" 2>/dev/null; then
-		echo "strategy exited before becoming ready"
+	if [[ ! -S "${upstream_socket}" ]]; then
+		echo "strategy did not create socket at ${upstream_socket}"
 		exit 1
 	fi
+}
 
-	[[ -S "${SOCKET_PATH}" ]] && break #check that the socket path exists and IS a socket, if that succeeds then break
-	sleep 0.1 #wait a lil bit before rechecking
-done
+#RISK START
+rm -f "${STRATEGY_TO_RISK_SOCK}"
 
-if [[ ! -S "${SOCKET_PATH}" ]]; then #if socket doesnt exists
-	echo "strategy did not create socket at ${SOCKET_PATH}"
-	exit 1 #exit with failure status as normal
-fi
+"${BIN_DIR}/risk" \
+"${STRATEGY_TO_RISK_SOCK}" \
+"${RISK_TO_ORDER_SOCK}" \
+> "${LOG_DIR}/risk.log" 2>&1 &
 
-#multi line command making these var values available to the market_data process
-SOCKET_PATH="${SOCKET_PATH}" \
-CSV_PATH="${CSV_PATH}" \
-SYMBOL="${SYMBOL}" \
-SPEED="${SPEED}" \
-"${BIN_DIR}/market_data" > "${LOG_DIR}/market_data.log" 2>&1 &
+RISK_PID=$!
+echo "${RISK_PID}" > "${RUN_DIR}/risk.pid"
+
+wait_for_process_startup "${STRATEGY_TO_RISK_SOCK}"
+
+#STRATEGY START
+rm -f "${MARKET_TO_STRATEGY_SOCK}"
+
+"${BIN_DIR}/strategy" \
+"${MARKET_TO_STRATEGY_SOCK}" \
+"${STRATEGY_TO_RISK_SOCK}" \
+> "${LOG_DIR}/strategy.log" 2>&1 &
+
+STRATEGY_PID=$!
+echo "${STRATEGY_PID}" > "${RUN_DIR}/strategy.pid"
+
+wait_for_process_startup "${MARKET_TO_STRATEGY_SOCK}"
+
+#MARKET DATA START
+CSV_PATH="${CSV_PATH:-${ROOT_DIR}/data/binance/BTCUSD-1m-2026-01.csv}"
+SYMBOL="${SYMBOL:-BTCUSDT}"
+SPEED="${SPEED:-0.0}"
+
+"${BIN_DIR}/market_data" \
+"${CSV_PATH}" \
+"${MARKET_TO_STRATEGY_SOCK}" \
+> "${LOG_DIR}/market_data.log" 2>&1 & 
 
 MARKET_PID=$!
-
 echo "${MARKET_PID}" > "${RUN_DIR}/market_data.pid"
 
-wait "${MARKET_PID}" #pause waiting for market to finish
-
+#WAIT FOR PIPELINE TO FINISH
+wait "${MARKET_PID}"
 wait "${STRATEGY_PID}"
