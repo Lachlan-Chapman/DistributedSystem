@@ -30,7 +30,12 @@ bool ServerSocket::bind_and_listen(const char *path) {
 
 	sockaddr_un addr{};
 	addr.sun_family = AF_UNIX;
-	std::strncpy(addr.sun_path, path, sizeof(addr.sun_path) - 1);
+	if(std::strlen(path) >= sizeof(addr.sun_path)) {
+		close();
+		return false;
+	}
+
+	std::memcpy(addr.sun_path, path, std::strlen(path) + 1);
 
 	::unlink(path);
 
@@ -39,7 +44,7 @@ bool ServerSocket::bind_and_listen(const char *path) {
 		return false;
 	}
 
-	if(::listen(fd_, 1) < 0) {
+	if(::listen(fd_, 16) < 0) {
 		close();
 		::unlink(path);
 		return false;
@@ -64,3 +69,6 @@ void ServerSocket::close() noexcept {
 }
 
 bool ServerSocket::valid() const {return fd_ >= 0;}
+
+int ServerSocket::fd() const {return fd_;}
+

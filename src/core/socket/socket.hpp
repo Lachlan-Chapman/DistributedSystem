@@ -1,5 +1,8 @@
-#include <cstddef> //for std::size_t, great for memory sizes
+#pragma once
+
+
 #include <sys/types.h> //for ssize_t, needs signed memory size for error handling
+#include <cstddef> //for std::size_t, great for memory sizes
 #include <optional>
 #include <string>
 
@@ -73,6 +76,7 @@ public:
 	Socket accept_client(); //accept and create connection to requested connection
 	void close() noexcept;
 	bool valid() const;
+	int fd() const;
 
 private:
 	int fd_ = -1;

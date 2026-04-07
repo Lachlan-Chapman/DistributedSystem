@@ -1,9 +1,11 @@
 #include "core/socket/socket.hpp"
 
+#include <arpa/inet.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
 #include <utility>
+#include <cerrno>
 
 #include <iostream>
 
@@ -33,10 +35,18 @@ Socket& Socket::operator=(Socket &&other) noexcept {
 ssize_t Socket::send_all(const void *data, std::size_t size) {
 	const char *bytes = static_cast<const char*>(data);
 	std::size_t total_sent = 0;
+
 	while(total_sent < size) {
-		std::size_t sent = ::send(fd_, bytes + total_sent, size - total_sent, 0);
-		if(sent <= 0) {return sent;}
-		total_sent += static_cast<std::size_t>(sent);
+		ssize_t sent = ::send(fd_, bytes + total_sent, size - total_sent, 0);
+		if(sent > 0) {
+			total_sent += static_cast<std::size_t>(sent);
+			continue;
+		}
+
+		if(sent < 0 && errno == EINTR) {
+			continue;
+		}
+		return sent;
 	}
 	return static_cast<ssize_t>(total_sent);
 }
@@ -62,11 +72,18 @@ ssize_t Socket::recv_some(void *buffer, std::size_t size) {
 RecvStatus Socket::recv_all(void *buffer, std::size_t size) {
 	auto *out = static_cast<char*>(buffer);
 	std::size_t total = 0;
+
 	while(total < size) {
 		ssize_t byte_count = ::recv(fd_, out + total, size - total, 0);
+		if(byte_count > 0) {
+			total += static_cast<std::size_t>(byte_count);
+			continue;
+		}
 		if(byte_count == 0) {return RecvStatus::Eof;}
-		if(byte_count < 0) {return RecvStatus::Error;}
-		total += static_cast<std::size_t>(byte_count);
+		if(errno == EINTR) {
+			continue;
+		}
+		return RecvStatus::Error;
 	}
 	return RecvStatus::Ok; //reached here to we musta wrote all data to the buffer
 }
