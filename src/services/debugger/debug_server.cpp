@@ -125,36 +125,14 @@ bool DebugServer::valid_header(const debug_protocol::LogHeader &header) {
 	return true;
 }
 
-const char* DebugServer::severity_to_string(debug_protocol::Severity severity) {
-	switch(severity) {
-		case debug_protocol::Severity::Info: return "INFO";
-		case debug_protocol::Severity::Warn: return "WARN";
-		case debug_protocol::Severity::Error: return "ERROR";
-		default: return "UNKNOWN";
-	}
-}
-
-const char *DebugServer::area_to_string(debug_protocol::Area area) {
-	switch(area) {
-		case debug_protocol::Area::General: return "GENERAL";
-		case debug_protocol::Area::Market: return "MARKET";
-		case debug_protocol::Area::Strategy: return "STRATEGY";
-		case debug_protocol::Area::Risk: return "RISK";
-		case debug_protocol::Area::Order: return "ORDER";
-		case debug_protocol::Area::Executor: return "EXECUTOR";
-		case debug_protocol::Area::Portfolio: return "PORTFOLIO";
-		default: return "UNKNOWN";
-	}
-}
-
 void DebugServer::print_log(const LogMessage &log) {
 	const auto severity = static_cast<debug_protocol::Severity>(log.header.severity);
 	const auto area = static_cast<debug_protocol::Area>(log.header.area);
 
 	std::printf(
 		"[%s] [%s] pid=%u process=%.*s message-%.s*\n",
-		severity_to_string(severity),
-		area_to_string(area),
+		debug_protocol::to_string(severity),
+		debug_protocol::to_string(area),
 		log.header.pid,
 		static_cast<int>(log.process_name.size()),
 		log.process_name.c_str(),
