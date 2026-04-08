@@ -7,11 +7,13 @@
 #include <string>
 
 namespace socket_paths {
-	inline constexpr char kMarketToStrategy[] = "market_to_strategy.sock";
-	inline constexpr char kStrategyToRisk[] = "strategy_to_risk";
-	inline constexpr char kRiskToOrder[] = "risk_to_order.sock";
-	inline constexpr char kOrderToExecutor[] = "order_to_executor.sock";
-	inline constexpr char kExecutorToPortfolio[] = "executor_to_portfolio.sock";
+	inline constexpr char kDebug[] = "var/run/sockets/debugger.sock";
+	inline constexpr char kMarket[] = "var/run/sockets/market.sock";
+	inline constexpr char kSignal[] = "var/run/sockets/signal.sock";
+	inline constexpr char kRisk[] = "var/run/sockets/risk.sock";
+	inline constexpr char kOrder[] = "var/run/sockets/order.sock";
+	inline constexpr char kExecutor[] = "var/run/sockets/executor.sock";
+	inline constexpr char kPortfolio[] = "var/run/sockets/portfolio.sock";
 }
 
 enum class RecvStatus {
@@ -25,9 +27,20 @@ struct RecvMessageResult {
 	std::string payload;
 };
 
-//many processes are client and servers, this is why all socket code within 1 hpp file
+//`ny processes are client and servers, this is why all socket code within 1 hpp file
 class Socket { //instance of a socket connection for 
 public:
+	enum class Kind {
+		Debug,
+		Market,
+		Signal,
+		Risk,
+		Order,
+		Executor,
+		Portfolio
+	};
+	static std::string path(Kind kind);
+
 	//any constructors or destructors fail, i wanna kill the process
 	Socket() noexcept = default;
 	~Socket() noexcept;
@@ -53,6 +66,10 @@ public:
 protected:
 	void reset(int fd) noexcept;
 	int fd_ = -1; //init with non valid fd
+
+private:
+	static std::string runtime_dir();
+	static const char* tail(Kind kind);
 };
 
 class ClientSocket : public Socket { //since client is 1:1 connection to server per socket, we hold the socket instance within

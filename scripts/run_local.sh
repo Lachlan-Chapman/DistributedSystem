@@ -4,6 +4,7 @@ set -euo pipefail
 
 #config paths
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" #setting and storing the root dir
+export ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" #set root dir as env var for all processes
 BUILD_DIR="${ROOT_DIR}/build"
 BIN_DIR="${BUILD_DIR}/bin"
 
@@ -12,20 +13,16 @@ LOG_DIR="${ROOT_DIR}/var/log"
 mkdir -p "${RUN_DIR}" "${LOG_DIR}" #dont error if they exist -p
 
 #socket file creations
-SOCKET_DIR="${ROOT_DIR}/var/run/sockets"
+SOCKET_DIR="${RUN_DIR}/sockets"
 mkdir -p "${SOCKET_DIR}"
-EXECUTOR_TO_PORTFOLIO_SOCK="${SOCKET_DIR}/executor_to_portfolio.sock"
-ORDER_TO_EXECUTOR_SOCK="${SOCKET_DIR}/order_to_executor.sock"
-RISK_TO_ORDER_SOCK="${SOCKET_DIR}/risk_to_order.sock"
-STRATEGY_TO_RISK_SOCK="${SOCKET_DIR}/strategy_to_risk.sock"
-MARKET_TO_STRATEGY_SOCK="${SOCKET_DIR}/market_to_strategy.sock"
 
 #process information
+DEBUG_PID=""
 PORTFOLIO_PID=""
 EXECUTOR_PID=""
 ORDER_PID=""
 RISK_PID=""
-STRATEGY_PID=""
+SIGNAL_PID=""
 MARKET_PID=""
 
 kill_process() {
@@ -40,8 +37,9 @@ kill_process() {
 
 cleanup() {
 	#if market pid string is non empty and kill -0 doesnt work 2>/dev/null hides the error
+	kill_process "debugger" "${DEBUG_PID}"
 	kill_process "market" "${MARKET_PID}"
-	kill_process "strategy" "${STRATEGY_PID}"
+	kill_process "signal" "${SIGNAL_PID}"
 	kill_process "risk" "${RISK_PID}"
 	kill_process "order" "${ORDER_PID}"
 	kill_process "executor" "${EXECUTOR_PID}"
@@ -56,7 +54,6 @@ cmake --build "${BUILD_DIR}" #build binaries into the build dir
 
 #START PIPELINE BACK TO FRONT
 wait_for_process_startup() {
-	#wait for strategy to start properly
 	upstream_socket=$1
 	for _ in {1..50}; do
 		[[ -S "${upstream_socket}" ]] && break
@@ -64,73 +61,46 @@ wait_for_process_startup() {
 	done
 
 	if [[ ! -S "${upstream_socket}" ]]; then
-		echo "strategy did not create socket at ${upstream_socket}"
+		echo "process did not create socket at ${upstream_socket}"
 		exit 1
 	fi
 }
+
+run_process() {
+	name=$1
+	pid_var=$2
+
+	"${BIN_DIR}/${name}" > "${LOG_DIR}/${name}.log" 2>&1 &
+	pid=$!
+
+	eval "$pid_var=$pid"
+	echo "${pid}" > "${RUN_DIR}/${name}.pid"
+
+	SOCKET="$("${BIN_DIR}/socket_paths" "${name}")"
+	wait_for_process_startup "${SOCKET}"
+}
+
+#KILL ALL SOCKETS
+rm -rf "${SOCKET_DIR}/*"
+
+
+#DEBUG SERVER START
+run_process "debugger" DEBUG_PID
+
 #PORTFOLIO START
-rm -f "${EXECUTOR_TO_PORTFOLIO_SOCK}"
-
-"${BIN_DIR}/portfolio" \
-"${EXECUTOR_TO_PORTFOLIO_SOCK}" \
-> "${LOG_DIR}/portfolio.log" 2>&1 &
-
-PORTFOLIO_PID=$!
-echo "${PORTFOLIO_PID}" > "${RUN_DIR}/portfolio.pid"
-
-wait_for_process_startup "${EXECUTOR_TO_PORTFOLIO_SOCK}"
+run_process "portfolio" PORTFOLIO_PID
 
 #EXECUTOR START
-rm -f "${ORDER_TO_EXECUTOR_SOCK}"
-
-"${BIN_DIR}/executor" \
-"${ORDER_TO_EXECUTOR_SOCK}" \
-"${EXECUTOR_TO_PORTFOLIO_SOCK}" \
-> "${LOG_DIR}/executor.log" 2>&1 &
-
-EXECUTOR_PID=$!
-echo "${EXECUTOR_PID}" > "${RUN_DIR}/executor.pid"
-
-wait_for_process_startup "${ORDER_TO_EXECUTOR_SOCK}"
+run_process "executor" EXECUTOR_PID
 
 #ORDER START
-rm -f "${RISK_TO_ORDER_SOCK}"
-
-"${BIN_DIR}/order" \
-"${RISK_TO_ORDER_SOCK}" \
-"${ORDER_TO_EXECUTOR_SOCK}" \
-> "${LOG_DIR}/order.log" 2>&1 &
-
-ORDER_PID=$!
-echo "${ORDER_PID}" > "${RUN_DIR}/order.pid"
-
-wait_for_process_startup "${RISK_TO_ORDER_SOCK}"
+run_process "order" ORDER_PID
 
 #RISK START
-rm -f "${STRATEGY_TO_RISK_SOCK}"
-
-"${BIN_DIR}/risk" \
-"${STRATEGY_TO_RISK_SOCK}" \
-"${RISK_TO_ORDER_SOCK}" \
-> "${LOG_DIR}/risk.log" 2>&1 &
-
-RISK_PID=$!
-echo "${RISK_PID}" > "${RUN_DIR}/risk.pid"
-
-wait_for_process_startup "${STRATEGY_TO_RISK_SOCK}"
+run_process "risk" RISK_PID
 
 #STRATEGY START
-rm -f "${MARKET_TO_STRATEGY_SOCK}"
-
-"${BIN_DIR}/strategy" \
-"${MARKET_TO_STRATEGY_SOCK}" \
-"${STRATEGY_TO_RISK_SOCK}" \
-> "${LOG_DIR}/strategy.log" 2>&1 &
-
-STRATEGY_PID=$!
-echo "${STRATEGY_PID}" > "${RUN_DIR}/strategy.pid"
-
-wait_for_process_startup "${MARKET_TO_STRATEGY_SOCK}"
+run_process "signal" SIGNAL_PID
 
 #MARKET DATA START
 CSV_PATH="${CSV_PATH:-${ROOT_DIR}/data/binance/BTCUSD-1m-2026-01.csv}"
@@ -139,16 +109,16 @@ SPEED="${SPEED:-0.0}"
 
 "${BIN_DIR}/market" \
 "${CSV_PATH}" \
-"${MARKET_TO_STRATEGY_SOCK}" \
 > "${LOG_DIR}/market.log" 2>&1 & 
 
 MARKET_PID=$!
 echo "${MARKET_PID}" > "${RUN_DIR}/market.pid"
 
 #WAIT FOR PIPELINE TO FINISH
-wait "${MARKET_PID}"
-wait "${STRATEGY_PID}"
-wait "${RISK_PID}"
-wait "${ORDER_PID}"
-wait "${EXECUTOR_PID}"
-wait "${PORTFOLIO_PID}"
+# wait "${DEBUG_PID}"
+# wait "${MARKET_PID}"
+# wait "${SIGNAL_PID}"
+# wait "${RISK_PID}"
+# wait "${ORDER_PID}"
+# wait "${EXECUTOR_PID}"
+# wait "${PORTFOLIO_PID}"

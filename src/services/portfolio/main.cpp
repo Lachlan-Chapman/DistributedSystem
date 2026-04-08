@@ -5,15 +5,11 @@
 #include <stub_event.pb.h>
 
 int main(int argc, char **argv) {
-	if(argc != 2) {
-		std::cerr << "Expected 1 arg | Recieved " << argc << std::endl;
-		return 1;
-	}
-	const char *inbound_path = argv[1];
+	std::string inbound_path = Socket::path(Socket::Kind::Portfolio).c_str();
 
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 
-	auto pipeline_channel = PipelineChannel::create(inbound_path, nullptr);
+	auto pipeline_channel = PipelineChannel::create(inbound_path.c_str(), nullptr);
 	if(!pipeline_channel) {
 		std::cerr << "failed to create pipeline channel" << std::endl;
 		return 1;

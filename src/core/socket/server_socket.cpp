@@ -30,6 +30,7 @@ bool ServerSocket::bind_and_listen(const char *path) {
 
 	sockaddr_un addr{};
 	addr.sun_family = AF_UNIX;
+	//make sure socket path len isnt too long. shouldnt be >~ 100 bytes
 	if(std::strlen(path) >= sizeof(addr.sun_path)) {
 		close();
 		return false;

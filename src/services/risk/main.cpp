@@ -8,16 +8,12 @@
 
 
 int main(int argc, char **argv) {
-	if(argc != 3) {
-		std::cerr << "Expected 2 args | Recieved " << argc << std::endl;
-		return 1;
-	}
-	const char *inbound_path = argv[1];
-	const char *outbound_path = argv[2];
+	std::string inbound_path = Socket::path(Socket::Kind::Risk).c_str();
+	std::string outbound_path = Socket::path(Socket::Kind::Order).c_str();
 
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 
-	auto pipeline_channel = PipelineChannel::create(inbound_path, outbound_path);
+	auto pipeline_channel = PipelineChannel::create(inbound_path.c_str(), outbound_path.c_str());
 	if(!pipeline_channel) {
 		std::cerr << "failed to create pipeline" << std::endl;
 		return 1;

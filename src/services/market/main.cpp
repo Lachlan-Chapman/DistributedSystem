@@ -9,6 +9,7 @@
 #include <market_event.pb.h>
 
 #include "services/market/binance_csv_reader.hpp"
+#include "services/debugger/debug_client.hpp"
 
 
 struct ReplayConfig {
@@ -18,15 +19,20 @@ struct ReplayConfig {
 };
 
 int main(int argc, char **argv) {
-	if(argc != 3) {
-		std::cerr << "Expected 2 args | Recieved " << argc << std::endl;
+	if(argc != 2) {
+		std::cerr << "usage: " << argv[0] << " <csv_path>" << std::endl;
 		return 1;
 	}
 	const char *csv_path = argv[1];
-	const char *outbound_path = argv[2];
+	std::string outbound_path = Socket::path(Socket::Kind::Signal).c_str();
+
+	Debug::init(
+		Socket::path(Socket::Kind::Debug).c_str(),
+		argv[0]
+	);
+	Debug::log("test log");
 
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
-	std::string project_root = PROJECT_ROOT;
 	ReplayConfig config {
 		.csv_path = csv_path,
 		.symbol = "BTCUSDT",
@@ -40,7 +46,7 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	auto pipeline_channel = PipelineChannel::create(nullptr, outbound_path);
+	auto pipeline_channel = PipelineChannel::create(nullptr, outbound_path.c_str());
 	if(!pipeline_channel) {
 		std::cerr << "failed to create pipeline channel" << std::endl;
 		return 1;

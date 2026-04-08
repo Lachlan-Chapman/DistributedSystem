@@ -1,4 +1,4 @@
-#include "debug_client.hpp"
+#include "services/debugger/debug_client.hpp"
 
 #include <chrono>
 #include <string>
@@ -52,54 +52,54 @@ void Debug::shutdown() {
 void Debug::log(debug_protocol::Area area, const char *msg) {
 	if(msg == nullptr) {return;}
 	send_plain(
+		msg,
 		debug_protocol::Severity::Info,
-		area,
-		msg
+		area
 	);
 }
 
 void Debug::log(const char *msg) {
 	if(msg == nullptr) {return;}
 	send_plain(
+		msg,
 		debug_protocol::Severity::Info,
-		debug_protocol::Area::General,
-		msg
+		debug_protocol::Area::General
 	);
 }
 
 void Debug::warn(debug_protocol::Area area, const char *msg) {
 	if(msg == nullptr) {return;}
 	send_plain(
+		msg,
 		debug_protocol::Severity::Warn,
-		area,
-		msg
+		area
 	);
 }
 
 void Debug::warn(const char *msg) {
 	if(msg == nullptr) {return;}
 	send_plain(
+		msg,
 		debug_protocol::Severity::Warn,
-		debug_protocol::Area::General,
-		msg
+		debug_protocol::Area::General
 	);
 }
 
 void Debug::error(debug_protocol::Area area, const char *msg) {
 	if(msg == nullptr) {return;}
 	send_plain(
+		msg,
 		debug_protocol::Severity::Error,
-		debug_protocol::Area::General,
-		msg
+		debug_protocol::Area::General
 	);
 }
 
 void Debug::error(const char *msg) {
 	if(msg == nullptr) {return;}
 	send_plain(
+		msg,
 		debug_protocol::Severity::Error,
-		debug_protocol::Area::General,
-		msg
+		debug_protocol::Area::General
 	);
 }
 
@@ -108,10 +108,10 @@ void Debug::logf(debug_protocol::Area area, const char *format, ...) {
 	va_list args;
 	va_start(args, format);
 	send_formatted(
-		debug_protocol::Severity::Info,
-		area,
 		format,
-		args
+		args,
+		debug_protocol::Severity::Info,
+		area
 	);
 	va_end(args);
 }
@@ -121,10 +121,10 @@ void Debug::logf(const char *format, ...) {
 	va_list args;
 	va_start(args, format);
 	send_formatted(
-		debug_protocol::Severity::Info,
-		debug_protocol::Area::General,
 		format,
-		args
+		args,
+		debug_protocol::Severity::Info,
+		debug_protocol::Area::General
 	);
 	va_end(args);
 }
@@ -134,10 +134,10 @@ void Debug::warnf(debug_protocol::Area area, const char *format, ...) {
 	va_list args;
 	va_start(args, format);
 	send_formatted(
-		debug_protocol::Severity::Warn,
-		area,
 		format,
-		args
+		args,
+		debug_protocol::Severity::Warn,
+		area
 	);
 	va_end(args);
 }
@@ -147,10 +147,10 @@ void Debug::warnf(const char *format, ...) {
 	va_list args;
 	va_start(args, format);
 	send_formatted(
-		debug_protocol::Severity::Warn,
-		debug_protocol::Area::General,
 		format,
-		args
+		args,
+		debug_protocol::Severity::Warn,
+		debug_protocol::Area::General
 	);
 	va_end(args);
 }
@@ -160,10 +160,10 @@ void Debug::errorf(debug_protocol::Area area, const char *format, ...) {
 	va_list args;
 	va_start(args, format);
 	send_formatted(
-		debug_protocol::Severity::Error,
-		area,
 		format,
-		args
+		args,
+		debug_protocol::Severity::Error,
+		area
 	);
 	va_end(args);
 }
@@ -173,19 +173,19 @@ void Debug::errorf(const char *format, ...) {
 	va_list args;
 	va_start(args, format);
 	send_formatted(
-		debug_protocol::Severity::Error,
-		debug_protocol::Area::General,
 		format,
-		args
+		args,
+		debug_protocol::Severity::Error,
+		debug_protocol::Area::General
 	);
 	va_end(args);
 }
 
 
 void Debug::send_plain(
+	const char *msg,
 	debug_protocol::Severity severity,
-	debug_protocol::Area area,
-	const char *msg
+	debug_protocol::Area area
 ) {
 	std::string trimmed(msg);
 	if(trimmed.size() > debug_protocol::k_max_message_len) {
@@ -234,10 +234,10 @@ void Debug::send_plain(
 }
 
 void Debug::send_formatted(
-	debug_protocol::Severity severity,
-	debug_protocol::Area area,
 	const char *format,
-	va_list args
+	va_list args,
+	debug_protocol::Severity severity,
+	debug_protocol::Area area
 ) {
 	if(format == nullptr) {return;}
 
@@ -249,5 +249,5 @@ void Debug::send_formatted(
 	va_end(args_copy);
 
 	if(written < 0) {return;} //no msg
-	send_plain(severity, area, buffer);
+	send_plain(buffer, severity, area);
 }

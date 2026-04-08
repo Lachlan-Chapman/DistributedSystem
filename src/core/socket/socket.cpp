@@ -6,8 +6,38 @@
 
 #include <utility>
 #include <cerrno>
+#include <cstdlib>
 
 #include <iostream>
+
+std::string Socket::path(Kind kind) {
+	const std::string root_dir = runtime_dir();
+	if(root_dir.empty()) {return{};}
+
+	const char *local_path = tail(kind);
+	if(local_path == nullptr || local_path[0] == '\0') {return{};}
+	
+	return root_dir + "/" + local_path;
+}
+
+std::string Socket::runtime_dir() {
+	const char *root = std::getenv("ROOT_DIR");
+	if(root == nullptr) {return {};}
+	return std::string(root);
+}
+
+const char* Socket::tail(Kind kind) {
+	switch(kind) {
+		case Socket::Kind::Debug: return socket_paths::kDebug;
+		case Socket::Kind::Market: return socket_paths::kMarket;
+		case Socket::Kind::Signal: return socket_paths::kSignal;
+		case Socket::Kind::Risk: return socket_paths::kRisk;
+		case Socket::Kind::Order: return socket_paths::kOrder;
+		case Socket::Kind::Executor: return socket_paths::kExecutor;
+		case Socket::Kind::Portfolio: return socket_paths::kPortfolio;
+		default: return "";
+	}
+}
 
 Socket::Socket(int fd) noexcept
 	: fd_(fd)

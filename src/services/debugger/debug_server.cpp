@@ -17,7 +17,7 @@ DebugServer::DebugServer(const std::string &socket_path)
 	}
 	//setup socket
 	if(!server_socket_.bind_and_listen(socket_path_.c_str())) {
-		throw std::runtime_error("debug server: failed to bind/listen");
+		throw std::runtime_error("debug server: failed to bind/listen on: " + socket_path_);
 	}
 }
 
@@ -25,35 +25,32 @@ void DebugServer::run() {
 	for(;;) {
 		std::vector<pollfd> pfds;
 		pfds.reserve(clients_.size() + 1);
+
+		//these are what we will poll for
 		pfds.push_back({server_socket_.fd(), POLLIN, 0});
-	
 		for(const auto &client : clients_) {
 			pfds.push_back({client.socket.fd(), POLLIN, 0});
 		}
 
-		const int ready = ::poll(pfds.data(), pfds.size(), -1);
+		const int ready = ::poll(pfds.data(), pfds.size(), -1); //number of fds with events occured
 		if(ready < 0) {
-			if(errno == EINTR) {
-				continue;
-			}
+			if(errno == EINTR) {continue;}
 			throw std::runtime_error("debug server: poll failed");
 		}
 
-		if(pfds[0].revents & POLLIN) {
+		if(pfds[0].revents & POLLIN) { //server fd for any POLLIN
 			accept_client();
 		}
 
 		for(std::size_t i = 0; i < clients_.size();) {
-			const short revents = pfds[i+1].revents;
-			if(revents & (POLLERR | POLLHUP | POLLNVAL)) {
+			const short revents = pfds[i+1].revents; //offset over server fd
+			if(revents & (POLLERR | POLLHUP | POLLNVAL)) { //any issues fuck the client off
 				remove_client(i);
 				continue;
 			}
 
-			if(revents & POLLIN) {
-				if(!handle_client(i)) {
-					continue;
-				}
+			if(revents & POLLIN) { //if we POLLIN then we have a message
+				if(!handle_client(i)) {continue;}
 			}
 			++i;
 		}
@@ -130,7 +127,7 @@ void DebugServer::print_log(const LogMessage &log) {
 	const auto area = static_cast<debug_protocol::Area>(log.header.area);
 
 	std::printf(
-		"[%s] [%s] pid=%u process=%.*s message-%.s*\n",
+		"[%s] [%s] pid=%u process=%.*s message=%.*s\n",
 		debug_protocol::to_string(severity),
 		debug_protocol::to_string(area),
 		log.header.pid,

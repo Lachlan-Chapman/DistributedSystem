@@ -31,14 +31,14 @@ private:
 	static std::string process_name_;
 
 	static void send_plain( //simple message no need to pre process
+		const char *msg,
 		debug_protocol::Severity severity = debug_protocol::Severity::Info,
-		debug_protocol::Area area = debug_protocol::Area::General,
-		const char *message
+		debug_protocol::Area area = debug_protocol::Area::General
 	);
 	static void send_formatted( //formatted message need processing
-		debug_protocol::Severity severity = debug_protocol::Severity::Info,
-		debug_protocol::Area area = debug_protocol::Area::General,
 		const char *format,
-		va_list args
+		va_list args,
+		debug_protocol::Severity severity = debug_protocol::Severity::Info,
+		debug_protocol::Area area = debug_protocol::Area::General
 	);
 };
