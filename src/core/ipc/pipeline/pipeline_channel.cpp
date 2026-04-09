@@ -1,8 +1,11 @@
-#include "core/socket/pipeline_channel.hpp"
+#include "core/ipc/pipeline/pipeline_channel.hpp"
 
 //allowing a source only, destination only or both type of pipeline
 std::optional<PipelineChannel> PipelineChannel::create(const char *inbound_path, const char *outbound_path) {
 	PipelineChannel pipeline_channel;
+	if(!pipeline_channel.bind(inbound_path)) {
+		return std::nullopt
+	}
 	if(inbound_path && !pipeline_channel.bind_and_accept(inbound_path)) {
 		return std::nullopt;
 	}
@@ -15,9 +18,11 @@ std::optional<PipelineChannel> PipelineChannel::create(const char *inbound_path,
 }
 
 bool PipelineChannel::bind_and_accept(const char *inbound_path) {
-	if(listener_.bind_and_listen(inbound_path)) {
-		upstream_connection_ = listener_.accept_client();
-		return upstream_connection_.valid();
+	if(listener_.bind(inbound_path)) {
+		if(listener_.listen(inbound_path)) {
+			upstream_connection_ = listener_.accept_client();
+			return upstream_connection_.valid();
+		}
 	}
 	return false;
 }

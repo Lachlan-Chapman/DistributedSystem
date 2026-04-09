@@ -1,4 +1,4 @@
-#include "core/socket/socket.hpp"
+#include "core/ipc/socket/socket.hpp"
 
 #include <arpa/inet.h>
 #include <sys/socket.h>
@@ -35,6 +35,7 @@ const char* Socket::tail(Kind kind) {
 		case Socket::Kind::Order: return socket_paths::kOrder;
 		case Socket::Kind::Executor: return socket_paths::kExecutor;
 		case Socket::Kind::Portfolio: return socket_paths::kPortfolio;
+		case Socket::Kind::PortfolioRPC: return socket_paths::kPortfolioRPC;
 		default: return "";
 	}
 }

@@ -1,5 +1,7 @@
 #include <arpa/inet.h>
-#include "core/socket/pipeline_channel.hpp"
+
+#include "services/debugger/debug_client.hpp"
+#include "core/ipc/pipeline/pipeline_channel.hpp"
 
 #include <iostream>
 #include <cerrno>
@@ -25,13 +27,14 @@ struct SymbolState {
 
 
 int main(int argc, char **argv) {
-	std::string inbound_path = Socket::path(Socket::Kind::Signal).c_str();
-	std::string outbound_path = Socket::path(Socket::Kind::Risk).c_str();
-
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 
+	Debug::init(argv[0], debug_protocol::Area::Pipeline);
+	Debug::log("starting");
+
+	std::string inbound_path = Socket::path(Socket::Kind::Signal).c_str();
+	std::string outbound_path = Socket::path(Socket::Kind::Risk).c_str();
 	auto pipeline_channel = PipelineChannel::create(inbound_path.c_str(), outbound_path.c_str());
-	
 	if(!pipeline_channel) {
 		std::cerr << "failed to create pipeline channel" << std::endl;
 		return 1;

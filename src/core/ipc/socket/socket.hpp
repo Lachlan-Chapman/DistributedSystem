@@ -14,6 +14,7 @@ namespace socket_paths {
 	inline constexpr char kOrder[] = "var/run/sockets/order.sock";
 	inline constexpr char kExecutor[] = "var/run/sockets/executor.sock";
 	inline constexpr char kPortfolio[] = "var/run/sockets/portfolio.sock";
+	inline constexpr char kPortfolioRPC[] = "var/run/sockets/portfolio_rpc.sock";
 }
 
 enum class RecvStatus {
@@ -37,8 +38,10 @@ public:
 		Risk,
 		Order,
 		Executor,
-		Portfolio
+		Portfolio,
+		PortfolioRPC
 	};
+	
 	static std::string path(Kind kind);
 
 	//any constructors or destructors fail, i wanna kill the process
@@ -75,7 +78,7 @@ private:
 class ClientSocket : public Socket { //since client is 1:1 connection to server per socket, we hold the socket instance within
 public:
 	ClientSocket() noexcept = default;
-	bool connect_to(const char *path); //client socket just needs extended capability to connect
+	bool connect_to(const char *socket_path); //client socket just needs extended capability to connect
 };
 
 class ServerSocket { //since server sockets are 1:many, this is a socket that creates socket connections (returns the simple socket obj)
@@ -89,7 +92,8 @@ public:
 	ServerSocket(const ServerSocket&) = delete;
 	ServerSocket& operator=(const ServerSocket&) = delete;
 
-	bool bind_and_listen(const char *path); //listen for connections
+	bool bind(const char *socket_path); //create the socket access point
+	bool listen(const char *socket_path); //seperatly listen in for connections
 	Socket accept_client(); //accept and create connection to requested connection
 	void close() noexcept;
 	bool valid() const;

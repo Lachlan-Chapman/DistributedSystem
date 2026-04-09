@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "core/socket/socket.hpp"
+#include "core/ipc/socket/socket.hpp"
 #include "services/debugger/debug_protocol.hpp"
 
 class DebugServer {

@@ -1,5 +1,5 @@
 #include <arpa/inet.h>
-#include "core/socket/pipeline_channel.hpp"
+#include "core/ipc/pipeline/pipeline_channel.hpp"
 
 #include <cerrno>
 #include <iostream>
@@ -19,33 +19,30 @@ struct ReplayConfig {
 };
 
 int main(int argc, char **argv) {
+	GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+	Debug::init(argv[0], debug_protocol::Area::Pipeline);
+	Debug::log("starting");
+
 	if(argc != 2) {
-		std::cerr << "usage: " << argv[0] << " <csv_path>" << std::endl;
+		Debug::errorf("usage: %s <csv_path>", argv[0]);
 		return 1;
 	}
-	const char *csv_path = argv[1];
-	std::string outbound_path = Socket::path(Socket::Kind::Signal).c_str();
 
-	Debug::init(
-		Socket::path(Socket::Kind::Debug).c_str(),
-		argv[0]
-	);
-	Debug::log("test log");
-
-	GOOGLE_PROTOBUF_VERIFY_VERSION;
+	const char *csv_path = argv[1];	
 	ReplayConfig config {
 		.csv_path = csv_path,
 		.symbol = "BTCUSDT",
 		.speed = 0.0
 	};
 
-
 	BinanceCsvReader reader(config.csv_path, config.symbol);
 	if(!reader.is_open()) {
-		std::cerr << "failed to open csv: " << config.csv_path << "\n";
+		Debug::errorf("failed to open csv: %s", config.csv_path.c_str());
 		return 1;
 	}
 
+	std::string outbound_path = Socket::path(Socket::Kind::Signal);
 	auto pipeline_channel = PipelineChannel::create(nullptr, outbound_path.c_str());
 	if(!pipeline_channel) {
 		std::cerr << "failed to create pipeline channel" << std::endl;

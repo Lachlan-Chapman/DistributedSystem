@@ -53,12 +53,18 @@ target_include_directories(LIB_PROTO_EVENTS PUBLIC
 
 #LIBRARIES (code without main() that we use)
 add_library(LIB_SOCKET
-	src/core/socket/socket.cpp
-	src/core/socket/server_socket.cpp
-	src/core/socket/client_socket.cpp
-	src/core/socket/pipeline_channel.cpp
+	src/core/ipc/socket/socket.cpp
+	src/core/ipc/socket/server_socket.cpp
+	src/core/ipc/socket/client_socket.cpp
+	src/core/ipc/pipeline/pipeline_channel.cpp
 )
 target_include_directories(LIB_SOCKET PUBLIC ${CMAKE_SOURCE_DIR}/src)
+
+add_library(LIB_RPC
+	src/core/ipc/rpc/rpc_client.cpp
+	src/core/ipc/rpc/rpc_server.cpp
+)
+target_include_directories(LIB_RPC PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
 add_library(LIB_DEBUGGER
 	src/services/debugger/debug_client.cpp
@@ -69,7 +75,7 @@ target_include_directories(LIB_DEBUGGER PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
 #PROGRAMS
 add_executable(socket_paths
-	src/core/socket/socket_paths.cpp
+	src/core/ipc/socket/socket_paths.cpp
 )
 target_link_libraries(socket_paths PRIVATE LIB_SOCKET)
 
@@ -96,6 +102,7 @@ add_executable(risk
 	src/services/risk/main.cpp
 )
 target_link_common(risk)
+target_link_libraries(risk PRIVATE LIB_RPC)
 
 add_executable(order
 	src/services/order/main.cpp
@@ -111,6 +118,7 @@ add_executable(portfolio
 	src/services/portfolio/main.cpp
 )
 target_link_common(portfolio)
+target_link_libraries(portfolio PRIVATE LIB_RPC)
 
 add_executable(debugger
 	src/services/debugger/main.cpp

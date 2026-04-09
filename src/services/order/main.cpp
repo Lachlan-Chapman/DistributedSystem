@@ -1,15 +1,18 @@
-#include "core/socket/pipeline_channel.hpp"
+#include "services/debugger/debug_client.hpp"
+#include "core/ipc/pipeline/pipeline_channel.hpp"
 #include <iostream>
 #include <string>
 
 #include <stub_event.pb.h>
 
 int main(int argc, char **argv) {
-	std::string inbound_path = Socket::path(Socket::Kind::Order).c_str();
-	std::string outbound_path = Socket::path(Socket::Kind::Executor).c_str();
-
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 
+	Debug::init(argv[0], debug_protocol::Area::Pipeline);
+	Debug::log("starting");
+
+	std::string inbound_path = Socket::path(Socket::Kind::Order).c_str();
+	std::string outbound_path = Socket::path(Socket::Kind::Executor).c_str();
 	auto pipeline_channel = PipelineChannel::create(inbound_path.c_str(), outbound_path.c_str());
 	if(!pipeline_channel) {
 		std::cerr << "failed to create pipeline channel" << std::endl;

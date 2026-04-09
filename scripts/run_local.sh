@@ -67,8 +67,11 @@ wait_for_process_startup() {
 }
 
 run_process() {
+
 	name=$1
 	pid_var=$2
+
+	echo "Starting ${name}"
 
 	"${BIN_DIR}/${name}" > "${LOG_DIR}/${name}.log" 2>&1 &
 	pid=$!
@@ -78,6 +81,7 @@ run_process() {
 
 	SOCKET="$("${BIN_DIR}/socket_paths" "${name}")"
 	wait_for_process_startup "${SOCKET}"
+	echo "Started ${name}"
 }
 
 #KILL ALL SOCKETS
@@ -99,10 +103,11 @@ run_process "order" ORDER_PID
 #RISK START
 run_process "risk" RISK_PID
 
-#STRATEGY START
+#SIGNAL START
 run_process "signal" SIGNAL_PID
 
 #MARKET DATA START
+echo "Starting market"
 CSV_PATH="${CSV_PATH:-${ROOT_DIR}/data/binance/BTCUSD-1m-2026-01.csv}"
 SYMBOL="${SYMBOL:-BTCUSDT}"
 SPEED="${SPEED:-0.0}"
@@ -113,12 +118,13 @@ SPEED="${SPEED:-0.0}"
 
 MARKET_PID=$!
 echo "${MARKET_PID}" > "${RUN_DIR}/market.pid"
+echo "Started market"
 
 #WAIT FOR PIPELINE TO FINISH
-# wait "${DEBUG_PID}"
-# wait "${MARKET_PID}"
-# wait "${SIGNAL_PID}"
-# wait "${RISK_PID}"
-# wait "${ORDER_PID}"
-# wait "${EXECUTOR_PID}"
-# wait "${PORTFOLIO_PID}"
+wait "${DEBUG_PID}"
+wait "${MARKET_PID}"
+wait "${SIGNAL_PID}"
+wait "${RISK_PID}"
+wait "${ORDER_PID}"
+wait "${EXECUTOR_PID}"
+wait "${PORTFOLIO_PID}"

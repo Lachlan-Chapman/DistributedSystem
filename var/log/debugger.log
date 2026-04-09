@@ -1,0 +1,13 @@
+Debug Server Starting
+Debug Server Started
+[INFO] [PIPELINE] [portfolio_68483]: starting
+[INFO] [PIPELINE] [executor_68485]: starting
+[INFO] [PIPELINE] [order_68487]: starting
+[INFO] [PIPELINE] [risk_68489]: starting
+[INFO] [PIPELINE] [signal_68491]: starting
+[INFO] [PIPELINE] [market_68493]: starting
+[ERROR] [PIPELINE] [risk_68489]: failed to connect to portfolio RPC
+[INFO] [PIPELINE] [portfolio_68483]: created pipeline channel
+[INFO] [PIPELINE] [portfolio_68483]: created RPC server
+[INFO] [PIPELINE] [portfolio_68483]: EOF reached
+[INFO] [PIPELINE] [portfolio_68483]: exiting

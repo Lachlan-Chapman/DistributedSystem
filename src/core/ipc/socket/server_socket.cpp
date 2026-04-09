@@ -1,4 +1,4 @@
-#include "core/socket/socket.hpp"
+#include "core/ipc/socket/socket.hpp"
 
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -24,33 +24,35 @@ ServerSocket& ServerSocket::operator=(ServerSocket &&other) noexcept {
 	return *this;
 }
 
-bool ServerSocket::bind_and_listen(const char *path) {
+bool ServerSocket::bind(const char *socket_path) {
 	fd_ = ::socket(AF_UNIX, SOCK_STREAM, 0);
 	if(fd_ < 0) {return false;}
 
 	sockaddr_un addr{};
 	addr.sun_family = AF_UNIX;
 	//make sure socket path len isnt too long. shouldnt be >~ 100 bytes
-	if(std::strlen(path) >= sizeof(addr.sun_path)) {
+	if(std::strlen(socket_path) >= sizeof(addr.sun_path)) {
 		close();
 		return false;
 	}
 
-	std::memcpy(addr.sun_path, path, std::strlen(path) + 1);
+	std::memcpy(addr.sun_path, socket_path, std::strlen(socket_path) + 1);
 
-	::unlink(path);
+	::unlink(socket_path);
 
 	if(::bind(fd_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
 		close();
 		return false;
 	}
+	return true;
+}
 
+bool ServerSocket::listen(const char *socket_path) {
 	if(::listen(fd_, 16) < 0) {
 		close();
-		::unlink(path);
+		::unlink(socket_path);
 		return false;
 	}
-
 	return true;
 }
 
@@ -72,4 +74,3 @@ void ServerSocket::close() noexcept {
 bool ServerSocket::valid() const {return fd_ >= 0;}
 
 int ServerSocket::fd() const {return fd_;}
-

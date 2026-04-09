@@ -1,5 +1,7 @@
 #include <arpa/inet.h>
-#include "core/socket/pipeline_channel.hpp"
+#include "core/ipc/pipeline/pipeline_channel.hpp"
+#include "core/ipc/rpc/rpc.hpp"
+#include "services/debugger/debug_client.hpp"
 
 #include <iostream>
 
@@ -8,16 +10,27 @@
 
 
 int main(int argc, char **argv) {
-	std::string inbound_path = Socket::path(Socket::Kind::Risk).c_str();
-	std::string outbound_path = Socket::path(Socket::Kind::Order).c_str();
-
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
 
-	auto pipeline_channel = PipelineChannel::create(inbound_path.c_str(), outbound_path.c_str());
-	if(!pipeline_channel) {
-		std::cerr << "failed to create pipeline" << std::endl;
+	Debug::init(argv[0], debug_protocol::Area::Pipeline);
+	Debug::log("starting");
+
+	std::string rpc_path = Socket::path(Socket::Kind::PortfolioRPC);
+	auto rpc_client = RpcClient::create(rpc_path.c_str());
+	if(!rpc_client) {
+		Debug::error("failed to connect to portfolio RPC");
 		return 1;
 	}
+
+	std::string inbound_path = Socket::path(Socket::Kind::Risk).c_str();
+	std::string outbound_path = Socket::path(Socket::Kind::Order).c_str();
+	auto pipeline_channel = PipelineChannel::create(inbound_path.c_str(), outbound_path.c_str());
+	if(!pipeline_channel) {
+		Debug::error("failed to create pipeline");
+		return 1;
+	}
+
+
 
 	while(true) {
 		auto result = pipeline_channel->recv_message();

@@ -15,12 +15,8 @@ namespace debug_protocol {
 
 	enum class Area : std::uint16_t {
 		General = 1,
-		Market = 2,
-		Strategy = 3,
-		Risk = 4,
-		Order = 5,
-		Executor = 6,
-		Portfolio = 7
+		Pipeline = 2,
+		Debugger = 3
 	};
 
 	struct LogHeader {
@@ -47,12 +43,8 @@ namespace debug_protocol {
 	inline const char* to_string(debug_protocol::Area area) {
 		switch(area) {
 			case debug_protocol::Area::General: return "GENERAL";
-			case debug_protocol::Area::Market: return "MARKET";
-			case debug_protocol::Area::Strategy: return "STRATEGY";
-			case debug_protocol::Area::Risk: return "RISK";
-			case debug_protocol::Area::Order: return "ORDER";
-			case debug_protocol::Area::Executor: return "EXECUTOR";
-			case debug_protocol::Area::Portfolio: return "PORTFOLIO";
+			case debug_protocol::Area::Pipeline: return "PIPELINE";
+			case debug_protocol::Area::Debugger: return "DEBUGGER";
 			default: return "UNKNOWN";
 		}
 	}

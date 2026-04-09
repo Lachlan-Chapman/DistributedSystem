@@ -127,12 +127,12 @@ void DebugServer::print_log(const LogMessage &log) {
 	const auto area = static_cast<debug_protocol::Area>(log.header.area);
 
 	std::printf(
-		"[%s] [%s] pid=%u process=%.*s message=%.*s\n",
+		"[%s] [%s] [%.*s_%u]: %.*s\n",
 		debug_protocol::to_string(severity),
 		debug_protocol::to_string(area),
-		log.header.pid,
 		static_cast<int>(log.process_name.size()),
 		log.process_name.c_str(),
+		log.header.pid,
 		static_cast<int>(log.message.size()),
 		log.message.c_str()
 	);
