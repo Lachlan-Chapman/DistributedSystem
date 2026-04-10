@@ -16,28 +16,41 @@ int main(int argc, char **argv) {
 	Debug::log("starting");
 
 	std::string rpc_path = Socket::path(Socket::Kind::PortfolioRPC);
-	auto rpc_server = RpcServer::create(rpc_path.c_str());
-	if(!rpc_server) {
+	RpcServer rpc_server(rpc_path.c_str());
+	if(!rpc_server.valid()) {
 		Debug::error("failed to create RPC server");
 		return 1;
 	}
 	Debug::log("created RPC server");
 	
-	std::string inbound_path = Socket::path(Socket::Kind::Portfolio).c_str();
-	auto pipeline_channel = PipelineChannel::create(inbound_path.c_str(), nullptr);
-	if(!pipeline_channel) {
+	std::string upstream_path = Socket::path(Socket::Kind::Portfolio).c_str();
+	PipelineChannel pipeline_channel(upstream_path.c_str(), nullptr);
+	if(!pipeline_channel.valid()) {
 		Debug::error("failed to create pipeline channel");
 		return 1;
 	}
 	Debug::log("created pipeline channel");
 	
+	if(!rpc_server.accept_client()) {
+		Debug::error("failed to accept RPC client");
+		rpc_server.close();
+		return 1;
+	}
+	Debug::log("accepted RPC client");
+
+	if(!pipeline_channel.accept_upstream()) {
+		Debug::error("failed to accept upstream connection");
+		pipeline_channel.close();
+		return 1;
+	}
+	Debug::log("accepted upstream connection");
 
 
 	while(true) {
-		auto result = pipeline_channel->recv_message();
+		auto result = pipeline_channel.recv_message();
 		if(result.status == RecvStatus::Eof) {
-			Debug::log("EOF reached");
-			break;
+			//Debug::log("EOF reached");
+			//break;
 		}
 
 		if(result.status == RecvStatus::Error) {
@@ -53,7 +66,7 @@ int main(int argc, char **argv) {
 	}
 
 	Debug::log("exiting");
-	pipeline_channel->close();
+	pipeline_channel.close();
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }

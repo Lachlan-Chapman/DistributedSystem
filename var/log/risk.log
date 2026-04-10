@@ -1,3 +1,5 @@
 Debug Client: Initialised
 [INFO] [risk] starting
-[ERROR] [risk] failed to connect to portfolio RPC
+[INFO] [risk] connected portfolio RPC
+[INFO] [risk] created pipeline channel
+[ERROR] [risk] failed to accept upstream connection @ /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/risk.sock

@@ -32,20 +32,27 @@ int main(int argc, char **argv) {
 	Debug::init(argv[0], debug_protocol::Area::Pipeline);
 	Debug::log("starting");
 
-	std::string inbound_path = Socket::path(Socket::Kind::Signal).c_str();
-	std::string outbound_path = Socket::path(Socket::Kind::Risk).c_str();
-	auto pipeline_channel = PipelineChannel::create(inbound_path.c_str(), outbound_path.c_str());
-	if(!pipeline_channel) {
-		std::cerr << "failed to create pipeline channel" << std::endl;
+	std::string upstream_path = Socket::path(Socket::Kind::Signal).c_str();
+	std::string downstream_path = Socket::path(Socket::Kind::Risk).c_str();
+	PipelineChannel pipeline_channel(upstream_path.c_str(), downstream_path.c_str());
+	if(pipeline_channel.valid()) {
+		Debug::errorf("failed to create pipline channel @ %s", downstream_path.c_str());
 		return 1;
 	}
+	Debug::log("created pipeline channel");
 
+	if(!pipeline_channel.accept_upstream()) {
+		Debug::error("failed to accept upstream connection");
+		pipeline_channel.close();
+		return 1;
+	}
+	Debug::log("accepted upstream connection");
 
 	std::unordered_map<std::string, SymbolState> states;
 	std::uint64_t sequence = 1;
 	while(true) {
 		//get data length prefix
-		auto result = pipeline_channel->recv_message();
+		auto result = pipeline_channel.recv_message();
 
 		if(result.status == RecvStatus::Eof) {
 			std::cout << "End of file reached\n";
@@ -101,19 +108,19 @@ int main(int argc, char **argv) {
 		std::string payload;
 		if(!signal.SerializeToString(&payload)) {
 			std::cerr << "failed to serialize SignalEvent\n";
-			pipeline_channel->close();
+			pipeline_channel.close();
 			return 1;
 		}
 		if(action != SignalEvent_Action::SignalEvent_Action_ACTION_UNSPECIFIED) {
-			if(!pipeline_channel->send_message(payload)) {
+			if(!pipeline_channel.send_message(payload)) {
 				std::cerr << "failed to send SignalEvent\n";
-				pipeline_channel->close();
+				pipeline_channel.close();
 				return 1;
 			}
 		}
 	}
 	std::cout << "strategy exiting" << std::endl;
-	pipeline_channel->close();
+	pipeline_channel.close();
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }

@@ -3,7 +3,6 @@
 
 #include <sys/types.h> //for ssize_t, needs signed memory size for error handling
 #include <cstddef> //for std::size_t, great for memory sizes
-#include <optional>
 #include <string>
 
 namespace socket_paths {
@@ -31,7 +30,7 @@ struct RecvMessageResult {
 //`ny processes are client and servers, this is why all socket code within 1 hpp file
 class Socket { //instance of a socket connection for 
 public:
-	enum class Kind {
+	enum class Kind { //types of sockets with const paths
 		Debug,
 		Market,
 		Signal,
@@ -42,12 +41,12 @@ public:
 		PortfolioRPC
 	};
 	
-	static std::string path(Kind kind);
+	static std::string path(Kind kind); //get socket path to a kind of socket
 
 	//any constructors or destructors fail, i wanna kill the process
 	Socket() noexcept = default;
 	~Socket() noexcept;
-	explicit Socket(int fd) noexcept; //prevent Socket = 5 implicit conversion
+	explicit Socket(int fd) noexcept;
 
 	//okay to copy directly but only from rvalues where there is still unqiue fd ownership
 	Socket(Socket &&other) noexcept;
@@ -58,12 +57,13 @@ public:
 
 	ssize_t send_all(const void *data, std::size_t size);
 	bool send_message(const std::string &payload);
-	ssize_t recv_some(void *buffer, std::size_t size);
+	
 	RecvStatus recv_all(void *buffer, std::size_t size);
 	RecvMessageResult recv_message();
 
 	int fd() const;
-	bool valid() const;
+	bool valid() const; //connection fd exists
+	
 	void close() noexcept; //if closing shits the bed, terminate the process
 
 protected:
@@ -92,13 +92,13 @@ public:
 	ServerSocket(const ServerSocket&) = delete;
 	ServerSocket& operator=(const ServerSocket&) = delete;
 
-	bool bind(const char *socket_path); //create the socket access point
-	bool listen(const char *socket_path); //seperatly listen in for connections
+	bool bind_and_listen(const char *socket_path); //create the socket access point
 	Socket accept_client(); //accept and create connection to requested connection
-	void close() noexcept;
-	bool valid() const;
+	
+	bool valid() const; //listening/bound fd exists
 	int fd() const;
-
+	
+	void close() noexcept;
 private:
 	int fd_ = -1;
 };

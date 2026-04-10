@@ -96,10 +96,6 @@ bool Socket::send_message(const std::string &payload) {
 	return true;
 }
 
-ssize_t Socket::recv_some(void *buffer, std::size_t size) {
-	return ::recv(fd_, buffer, size, 0);
-}
-
 RecvStatus Socket::recv_all(void *buffer, std::size_t size) {
 	auto *out = static_cast<char*>(buffer);
 	std::size_t total = 0;

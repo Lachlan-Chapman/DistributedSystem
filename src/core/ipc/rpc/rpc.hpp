@@ -1,36 +1,31 @@
 #pragma once
 #include "core/ipc/socket/socket.hpp"
-#include <optional>
 #include <string>
 
 class RpcClient {
 public:
-	static std::optional<RpcClient> create(const char *socket_path);
-
 	RpcClient() = default;
 	explicit RpcClient(const char *socket_path);
-	
-	bool valid() const;
-	int fd() const;
-	
+
 	bool send_request(const std::string &payload);
 	RecvMessageResult recv_response();
-
-
-	void shutdown() noexcept;
+	
+	bool valid() const; //connected socket exists
+	int fd() const;
+	
+	void close() noexcept; //close fd connection
 private:
 	ClientSocket socket_{};
 };
 
 class RpcServer {
 public:
-	static std::optional<RpcServer> create(const char *socket_path);
-
 	RpcServer() = default;
 	explicit RpcServer(const char *socket_path);
 
-	bool valid() const;
-	bool has_client() const;
+	bool valid() const; //listener socket exist
+	bool has_client() const; //accepted client connection exists
+	
 	int listener_fd() const;
 	int connection_fd() const;
 
@@ -38,7 +33,7 @@ public:
 	RecvMessageResult recv_request();
 	bool send_response(const std::string &payload);
 
-	void shutdown() noexcept;
+	void close() noexcept; 
 private:
 	ServerSocket listener_{};
 	Socket connection_{};

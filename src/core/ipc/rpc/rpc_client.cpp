@@ -1,19 +1,9 @@
 #include "core/ipc/rpc/rpc.hpp"
 
-std::optional<RpcClient> RpcClient::create(const char *socket_path) {
-	RpcClient client;
-	if(socket_path == nullptr || socket_path[0] == '\0') {
-		return std::nullopt;
-	}
-
-	if(!client.socket_.connect_to(socket_path)) {
-		return std::nullopt;
-	}
-	return client;
-}
-
-//create connection to server
 RpcClient::RpcClient(const char *socket_path) {
+	if(socket_path == nullptr || socket_path[0] == '\0') {
+		return;
+	}
 	socket_.connect_to(socket_path);
 }
 
@@ -33,6 +23,6 @@ RecvMessageResult RpcClient::recv_response() {
 	return socket_.recv_message();
 }
 
-void RpcClient::shutdown() noexcept {
+void RpcClient::close() noexcept {
 	socket_.close();
 }

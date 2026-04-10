@@ -1,14 +1,16 @@
 #pragma once
 #include "core/ipc/socket/socket.hpp"
-#include <optional>
 
 class PipelineChannel {
 public:
-	//the create static method will follow elision processes construction directly rather than creating temp and copying
-	static std::optional<PipelineChannel> create(const char *inbound_path, const char *outbound_path);
-
-	
+	enum class Mode {
+		None,
+		Upstream,
+		Downstream,
+		Duplex
+	};
 	PipelineChannel() noexcept = default;
+	PipelineChannel(const char *upstream_path, const char *downstream_path) noexcept;
 	~PipelineChannel() noexcept = default;
 
 	//stop copying as the sockets arent copy-able
@@ -19,15 +21,24 @@ public:
 	PipelineChannel(PipelineChannel&&) noexcept = default;
 	PipelineChannel& operator=(PipelineChannel&&) noexcept = default;
 
-
-	bool bind_and_accept(const char *inbound_path);
-	bool connect_downstream(const char *outbound_path);
+	bool bind_and_listen(const char *upstream_path); //creates the server socket
+	bool accept_upstream(); //accepts other PipelineConnection clients to this PipelineConnection
+	bool connect_downstream(const char *downstream_path); //connects as a client to another PipelineChannel
 
 	bool send_message(const std::string &payload);
 	RecvMessageResult recv_message();
 
+	Mode mode() const;
+	bool expects_upstream() const;
+	bool has_upstream() const;
+	bool expects_downstream() const;
+	bool has_downstream() const;
+	bool valid() const; //listener socket exist
+	
 	void close() noexcept;
 private:
+	Mode mode_ = Mode::None;
+	const char *upstream_path_ = nullptr;
 	ServerSocket listener_; //socket listening for incoming connection
 	Socket upstream_connection_; //data coming in from preceeding processes
 	ClientSocket downstream_connection_; //socket sending data to succeeding processes

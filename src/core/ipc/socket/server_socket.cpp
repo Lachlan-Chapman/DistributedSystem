@@ -24,7 +24,7 @@ ServerSocket& ServerSocket::operator=(ServerSocket &&other) noexcept {
 	return *this;
 }
 
-bool ServerSocket::bind(const char *socket_path) {
+bool ServerSocket::bind_and_listen(const char *socket_path) {
 	fd_ = ::socket(AF_UNIX, SOCK_STREAM, 0);
 	if(fd_ < 0) {return false;}
 
@@ -44,16 +44,13 @@ bool ServerSocket::bind(const char *socket_path) {
 		close();
 		return false;
 	}
-	return true;
-}
-
-bool ServerSocket::listen(const char *socket_path) {
 	if(::listen(fd_, 16) < 0) {
 		close();
 		::unlink(socket_path);
 		return false;
 	}
 	return true;
+
 }
 
 Socket ServerSocket::accept_client() {

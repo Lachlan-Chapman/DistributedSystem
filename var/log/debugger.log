@@ -1,13 +1,16 @@
 Debug Server Starting
 Debug Server Started
-[INFO] [PIPELINE] [portfolio_68483]: starting
-[INFO] [PIPELINE] [executor_68485]: starting
-[INFO] [PIPELINE] [order_68487]: starting
-[INFO] [PIPELINE] [risk_68489]: starting
-[INFO] [PIPELINE] [signal_68491]: starting
-[INFO] [PIPELINE] [market_68493]: starting
-[ERROR] [PIPELINE] [risk_68489]: failed to connect to portfolio RPC
-[INFO] [PIPELINE] [portfolio_68483]: created pipeline channel
-[INFO] [PIPELINE] [portfolio_68483]: created RPC server
-[INFO] [PIPELINE] [portfolio_68483]: EOF reached
-[INFO] [PIPELINE] [portfolio_68483]: exiting
+[INFO] [PIPELINE] [portfolio_79447]: starting
+[INFO] [PIPELINE] [portfolio_79447]: created RPC server
+[INFO] [PIPELINE] [portfolio_79447]: created pipeline channel
+[INFO] [PIPELINE] [risk_79450]: starting
+[INFO] [PIPELINE] [risk_79450]: connected portfolio RPC
+[INFO] [PIPELINE] [portfolio_79447]: accepted RPC client
+[INFO] [PIPELINE] [risk_79450]: created pipeline channel
+[INFO] [PIPELINE] [portfolio_79447]: accepted upstream connection
+[INFO] [PIPELINE] [signal_79453]: starting
+[ERROR] [PIPELINE] [signal_79453]: failed to create pipline channel @ /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/risk.sock
+[ERROR] [PIPELINE] [risk_79450]: failed to accept upstream connection @ /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/risk.sock
+[INFO] [PIPELINE] [market_79459]: starting
+[INFO] [PIPELINE] [market_79459]: successfully opened csv : /Users/lachlanchapman/Desktop/DistributedSystem/data/binance/BTCUSD-1m-2026-01.csv
+[INFO] [PIPELINE] [market_79459]: pipeline mode: 2

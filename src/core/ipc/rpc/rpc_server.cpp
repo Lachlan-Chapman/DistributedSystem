@@ -1,16 +1,11 @@
 #include "core/ipc/rpc/rpc.hpp"
 
-std::optional<RpcServer> RpcServer::create(const char *socket_path) {
-	RpcServer server;
+RpcServer::RpcServer(const char *socket_path) {
 	if(socket_path == nullptr || socket_path[0] == '\0') {
-		return std::nullopt;
+		return;
 	}
 
-	if(!server.listener_.bind(socket_path)) {
-		return std::nullopt;
-	}
-
-	return server;
+	listener_.bind_and_listen(socket_path);
 }
 
 bool RpcServer::valid() const {
@@ -48,7 +43,7 @@ bool RpcServer::send_response(const std::string &payload) {
 	return connection_.send_message(payload);
 }
 
-void RpcServer::shutdown() noexcept {
+void RpcServer::close() noexcept {
 	connection_.close();
 	listener_.close();
 }

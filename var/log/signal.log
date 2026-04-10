@@ -1,2 +1,3 @@
 Debug Client: Initialised
 [INFO] [signal] starting
+[ERROR] [signal] failed to create pipline channel @ /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/risk.sock

@@ -1,6 +1,6 @@
 Debug Client: Initialised
 [INFO] [portfolio] starting
-[INFO] [portfolio] created pipeline channel
 [INFO] [portfolio] created RPC server
-[INFO] [portfolio] EOF reached
-[INFO] [portfolio] exiting
+[INFO] [portfolio] created pipeline channel
+[INFO] [portfolio] accepted RPC client
+[INFO] [portfolio] accepted upstream connection

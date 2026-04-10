@@ -41,8 +41,8 @@ cleanup() {
 	kill_process "market" "${MARKET_PID}"
 	kill_process "signal" "${SIGNAL_PID}"
 	kill_process "risk" "${RISK_PID}"
-	kill_process "order" "${ORDER_PID}"
-	kill_process "executor" "${EXECUTOR_PID}"
+	# kill_process "order" "${ORDER_PID}"
+	# kill_process "executor" "${EXECUTOR_PID}"
 	kill_process "portfolio" "${PORTFOLIO_PID}"
 }
 
@@ -53,21 +53,19 @@ cmake -S "${ROOT_DIR}" -B "${BUILD_DIR}" #simple configure the cmake project wit
 cmake --build "${BUILD_DIR}" #build binaries into the build dir
 
 #START PIPELINE BACK TO FRONT
-wait_for_process_startup() {
-	upstream_socket=$1
+wait_for_socket() {
+	local socket_path="$1"
 	for _ in {1..50}; do
-		[[ -S "${upstream_socket}" ]] && break
+		[[ -S "${socket_path}" ]] && return 0
 		sleep 0.1
 	done
 
-	if [[ ! -S "${upstream_socket}" ]]; then
-		echo "process did not create socket at ${upstream_socket}"
-		exit 1
-	fi
+	echo "socket did not appear: ${socket_path}"
+	exit 1
 }
 
-run_process() {
 
+run_process() {
 	name=$1
 	pid_var=$2
 
@@ -80,12 +78,12 @@ run_process() {
 	echo "${pid}" > "${RUN_DIR}/${name}.pid"
 
 	SOCKET="$("${BIN_DIR}/socket_paths" "${name}")"
-	wait_for_process_startup "${SOCKET}"
+	wait_for_socket "${SOCKET}"
 	echo "Started ${name}"
 }
 
 #KILL ALL SOCKETS
-rm -rf "${SOCKET_DIR}/*"
+rm -rf "${SOCKET_DIR}"/*
 
 
 #DEBUG SERVER START
@@ -93,12 +91,13 @@ run_process "debugger" DEBUG_PID
 
 #PORTFOLIO START
 run_process "portfolio" PORTFOLIO_PID
+wait_for_socket "${SOCKET_DIR}/portfolio_rpc.sock"
 
-#EXECUTOR START
-run_process "executor" EXECUTOR_PID
+# #EXECUTOR START
+# run_process "executor" EXECUTOR_PID
 
-#ORDER START
-run_process "order" ORDER_PID
+# #ORDER START
+# run_process "order" ORDER_PID
 
 #RISK START
 run_process "risk" RISK_PID

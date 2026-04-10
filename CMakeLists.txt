@@ -104,15 +104,15 @@ add_executable(risk
 target_link_common(risk)
 target_link_libraries(risk PRIVATE LIB_RPC)
 
-add_executable(order
-	src/services/order/main.cpp
-)
-target_link_common(order)
+# add_executable(order
+# 	src/services/order/main.cpp
+# )
+# target_link_common(order)
 
-add_executable(executor
-	src/services/executor/main.cpp
-)
-target_link_common(executor)
+# add_executable(executor
+# 	src/services/executor/main.cpp
+# )
+# target_link_common(executor)
 
 add_executable(portfolio
 	src/services/portfolio/main.cpp
