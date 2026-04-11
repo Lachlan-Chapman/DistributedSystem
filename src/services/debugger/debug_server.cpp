@@ -44,14 +44,17 @@ void DebugServer::run() {
 
 		for(std::size_t i = 0; i < clients_.size();) {
 			const short revents = pfds[i+1].revents; //offset over server fd
+			//check pollin before pollup as ack may send final log and then close so we have unread bytes on a disconnected client
+			if(revents & POLLIN) { //if we POLLIN then we have a message
+				if(!handle_client(i)) {continue;}
+			}
+			
 			if(revents & (POLLERR | POLLHUP | POLLNVAL)) { //any issues fuck the client off
 				remove_client(i);
 				continue;
 			}
 
-			if(revents & POLLIN) { //if we POLLIN then we have a message
-				if(!handle_client(i)) {continue;}
-			}
+			
 			++i;
 		}
 	}
@@ -74,13 +77,25 @@ void DebugServer::accept_client() {
 
 bool DebugServer::handle_client(std::size_t index) {
 	LogMessage log;
-	if(!recv_log_message(clients_[index].socket, log)) {
-		remove_client(index);
-		return false;
+	if(recv_log_message(clients_[index].socket, log)) {
+		print_log(log);
+
+		//send back ack of the sequence recived
+		const auto now = std::chrono::system_clock::now().time_since_epoch();
+		const std::uint64_t timestamp_ns = static_cast<std::uint64_t>(
+			std::chrono::duration_cast<std::chrono::nanoseconds>(now).count()
+		);
+		debug_protocol::AckHeader ack_header {
+			.sequence = log.header.sequence,
+			.timestamp_ns = timestamp_ns
+		};
+		if(send_ack(clients_[index].socket, ack_header)) {
+			return true; //here we have succeeded in getting message, logging and sending back the ack
+		}
 	}
 
-	print_log(log);
-	return true;
+	remove_client(index);
+	return false;
 }
 
 void DebugServer::remove_client(std::size_t index) noexcept {
@@ -137,4 +152,11 @@ void DebugServer::print_log(const LogMessage &log) {
 		log.message.c_str()
 	);
 	std::fflush(stdout);
+}
+
+bool DebugServer::send_ack(Socket &socket, const debug_protocol::AckHeader &header) {
+	if(socket.send_all(&header, sizeof(header)) <= 0) {
+		return false;
+	}
+	return true;
 }

@@ -1,16 +1,32 @@
 Debug Server Starting
 Debug Server Started
-[INFO] [PIPELINE] [portfolio_79447]: starting
-[INFO] [PIPELINE] [portfolio_79447]: created RPC server
-[INFO] [PIPELINE] [portfolio_79447]: created pipeline channel
-[INFO] [PIPELINE] [risk_79450]: starting
-[INFO] [PIPELINE] [risk_79450]: connected portfolio RPC
-[INFO] [PIPELINE] [portfolio_79447]: accepted RPC client
-[INFO] [PIPELINE] [risk_79450]: created pipeline channel
-[INFO] [PIPELINE] [portfolio_79447]: accepted upstream connection
-[INFO] [PIPELINE] [signal_79453]: starting
-[ERROR] [PIPELINE] [signal_79453]: failed to create pipline channel @ /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/risk.sock
-[ERROR] [PIPELINE] [risk_79450]: failed to accept upstream connection @ /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/risk.sock
-[INFO] [PIPELINE] [market_79459]: starting
-[INFO] [PIPELINE] [market_79459]: successfully opened csv : /Users/lachlanchapman/Desktop/DistributedSystem/data/binance/BTCUSD-1m-2026-01.csv
-[INFO] [PIPELINE] [market_79459]: pipeline mode: 2
+[INFO] [PIPELINE] [portfolio_91586]: starting
+[INFO] [PIPELINE] [portfolio_91586]: created RPC server
+[INFO] [PIPELINE] [portfolio_91586]: created pipeline channel
+[INFO] [PIPELINE] [executor_91594]: starting
+[INFO] [PIPELINE] [executor_91594]: pipeline created
+[INFO] [PIPELINE] [order_91600]: starting
+[INFO] [PIPELINE] [order_91600]: pipeline created
+[INFO] [PIPELINE] [risk_91606]: starting
+[INFO] [PIPELINE] [portfolio_91586]: accepted RPC client
+[INFO] [PIPELINE] [risk_91606]: connected portfolio RPC
+[INFO] [PIPELINE] [portfolio_91586]: accepted upstream connection
+[INFO] [PIPELINE] [risk_91606]: created pipeline channel
+[INFO] [PIPELINE] [signal_91619]: starting
+[INFO] [PIPELINE] [signal_91619]: created pipeline channel
+[INFO] [PIPELINE] [risk_91606]: accepted upstream connection
+[INFO] [PIPELINE] [market_91630]: starting
+[INFO] [PIPELINE] [market_91630]: successfully opened csv : /Users/lachlanchapman/Desktop/DistributedSystem/data/binance/BTCUSD-10-bar.csv
+[INFO] [PIPELINE] [signal_91619]: accepted upstream connection
+[INFO] [PIPELINE] [market_91630]: created pipeline channel
+[INFO] [PIPELINE] [market_91630]: exiting
+[INFO] [PIPELINE] [signal_91619]: EOF reached
+[INFO] [PIPELINE] [signal_91619]: exiting
+[INFO] [PIPELINE] [risk_91606]: EOF reached
+[INFO] [PIPELINE] [risk_91606]: exiting
+[INFO] [PIPELINE] [order_91600]: EOF reached
+[INFO] [PIPELINE] [order_91600]: exiting
+[INFO] [PIPELINE] [executor_91594]: EOF reached
+[INFO] [PIPELINE] [executor_91594]: exiting
+[INFO] [PIPELINE] [portfolio_91586]: EOF reached
+[INFO] [PIPELINE] [portfolio_91586]: exiting

@@ -20,6 +20,7 @@ namespace debug_protocol {
 	};
 
 	struct LogHeader {
+		std::uint64_t sequence;
 		std::uint32_t magic;
 		std::uint16_t version;
 		std::uint16_t severity;
@@ -28,7 +29,12 @@ namespace debug_protocol {
 		std::uint32_t pid;
 		std::uint64_t timestamp_ns;
 		std::uint32_t process_name_len;
-		std::uint32_t message_len;	
+		std::uint32_t message_len;
+	};
+
+	struct AckHeader {
+		std::uint64_t sequence;
+		std::uint64_t timestamp_ns;
 	};
 
 	inline const char* to_string(debug_protocol::Severity severity) {

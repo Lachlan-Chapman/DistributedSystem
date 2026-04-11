@@ -1,5 +1,8 @@
 Debug Client: Initialised
 [INFO] [risk] starting
-[INFO] [risk] connected portfolio RPC
-[INFO] [risk] created pipeline channel
-[ERROR] [risk] failed to accept upstream connection @ /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/risk.sock
+validation suceeded: (1, 1)[INFO] [risk] connected portfolio RPC
+validation suceeded: (2, 2)[INFO] [risk] created pipeline channel
+validation suceeded: (3, 3)[INFO] [risk] accepted upstream connection
+validation suceeded: (4, 4)[INFO] [risk] EOF reached
+validation suceeded: (5, 5)[INFO] [risk] exiting
+validation suceeded: (6, 6)Debug Client: Shutdown

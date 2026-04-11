@@ -1,4 +1,6 @@
 Debug Client: Initialised
 [INFO] [order] starting
-End of file reached
-Order Exiting
+validation suceeded: (1, 1)[INFO] [order] pipeline created
+validation suceeded: (2, 2)[INFO] [order] EOF reached
+validation suceeded: (3, 3)[INFO] [order] exiting
+validation suceeded: (4, 4)Debug Client: Shutdown

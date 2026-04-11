@@ -1,3 +1,7 @@
 Debug Client: Initialised
 [INFO] [signal] starting
-[ERROR] [signal] failed to create pipline channel @ /Users/lachlanchapman/Desktop/DistributedSystem/var/run/sockets/risk.sock
+validation suceeded: (1, 1)[INFO] [signal] created pipeline channel
+validation suceeded: (2, 2)[INFO] [signal] accepted upstream connection
+validation suceeded: (3, 3)[INFO] [signal] EOF reached
+validation suceeded: (4, 4)[INFO] [signal] exiting
+validation suceeded: (5, 5)Debug Client: Shutdown

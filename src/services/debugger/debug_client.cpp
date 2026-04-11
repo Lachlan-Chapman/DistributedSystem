@@ -14,6 +14,7 @@ ClientSocket Debug::socket_{};
 bool Debug::initialised_ = false;
 std::string Debug::process_name_{};
 debug_protocol::Area Debug::area_ = debug_protocol::Area::General;
+std::uint64_t Debug::next_sequence_ = 1;
 
 bool Debug::init(const char *process_name, debug_protocol::Area area) {
 	//check empty or non existent paths
@@ -46,6 +47,7 @@ void Debug::shutdown() {
 	process_name_.clear();
 	initialised_ = false;
 	std::cout << "Debug Client: Shutdown" << std::endl;
+	
 }
 
 void Debug::log(const char *msg) {
@@ -108,6 +110,15 @@ void Debug::errorf(const char *format, ...) {
 	va_end(args);
 }
 
+bool Debug::recv_ack(debug_protocol::AckHeader &out) {
+	if(socket_.recv_all(&out, sizeof(out)) != RecvStatus::Ok) {
+		std::cerr << "failed to recieve ack header" << std::endl;
+		return false;
+	}
+
+	return true;
+}
+
 void Debug::send_plain(
 	const char *msg,
 	debug_protocol::Severity severity
@@ -131,31 +142,45 @@ void Debug::send_plain(
 		std::chrono::duration_cast<std::chrono::nanoseconds>(now).count()
 	);
 
-	debug_protocol::LogHeader header{};
-	header.magic = debug_protocol::k_magic;
-	header.version = debug_protocol::k_version;
-	header.severity = static_cast<std::uint16_t>(severity);
-	header.area = static_cast<std::uint16_t>(area_);
-	header.reserved = 0;
-	header.pid = static_cast<std::uint32_t>(::getpid());
-	header.timestamp_ns = timestamp_ns;
-	header.process_name_len = static_cast<std::uint32_t>(process_name_.size());
-	header.message_len = static_cast<std::uint32_t>(trimmed.size());
+	debug_protocol::LogHeader log_header{};
+	log_header.sequence = next_sequence_++;
+	log_header.magic = debug_protocol::k_magic;
+	log_header.version = debug_protocol::k_version;
+	log_header.severity = static_cast<std::uint16_t>(severity);
+	log_header.area = static_cast<std::uint16_t>(area_);
+	log_header.reserved = 0;
+	log_header.pid = static_cast<std::uint32_t>(::getpid());
+	log_header.timestamp_ns = timestamp_ns;
+	log_header.process_name_len = static_cast<std::uint32_t>(process_name_.size());
+	log_header.message_len = static_cast<std::uint32_t>(trimmed.size());
 
-	//send header, name, message
-	if(socket_.send_all(&header, sizeof(header)) <= 0) {
+	//send log_header, name, message
+	if(socket_.send_all(&log_header, sizeof(log_header)) <= 0) {
 		return;
 	}
-	if(header.process_name_len > 0) {
+	if(log_header.process_name_len > 0) {
 		if(socket_.send_all(process_name_.data(), process_name_.size()) <= 0) {
 			return;
 		}
 	}
-	if(header.message_len > 0) {
+	if(log_header.message_len > 0) {
 		if(socket_.send_all(trimmed.data(), trimmed.size()) <= 0) {
 			return;
 		}
 	}
+
+	//after sending now we wait for ack and verify the sequence we sent is the sequence we get back
+	debug_protocol::AckHeader ack_header;
+	if(!recv_ack(ack_header)) {
+		std::cerr << "failed to recieve ack" << std::endl;
+		return;
+	}
+	if(ack_header.sequence == log_header.sequence) {
+		std::cerr << "validation suceeded: (" << ack_header.sequence << ", " << log_header.sequence << ")";
+	} else {
+		std::cerr << "validation failed: (" << ack_header.sequence << ", " << log_header.sequence << ")";
+	}
+
 }
 
 void Debug::send_formatted(

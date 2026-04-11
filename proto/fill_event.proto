@@ -1,0 +1,5 @@
+syntax = "proto3";
+message FillEvent {
+	uint64 sequence = 1;
+	uint64 event_time_ms = 2;
+}

@@ -19,11 +19,17 @@ public:
 	static void warnf(const char *format, ...);
 	static void errorf(const char *format, ...);
 
+	
+
 private:
 	static ClientSocket socket_;
 	static bool initialised_;
 	static std::string process_name_;
 	static debug_protocol::Area area_;
+
+	static std::uint64_t next_sequence_;
+
+	static bool recv_ack(debug_protocol::AckHeader &out);
 
 	static void send_plain( //simple message no need to pre process
 		const char *msg,

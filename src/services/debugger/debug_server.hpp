@@ -44,6 +44,8 @@ private:
 	static bool recv_log_message(Socket &socket, LogMessage &out);
 	static bool valid_header(const debug_protocol::LogHeader &header);
 
+	static bool send_ack(Socket &socket, const debug_protocol::AckHeader &header);
+
 	static const char *severity_to_string(debug_protocol::Severity severity);
 	static const char *area_to_string(debug_protocol::Area area);
 	static void print_log(const LogMessage &log);

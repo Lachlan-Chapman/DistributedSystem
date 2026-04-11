@@ -30,6 +30,10 @@ add_library(LIB_PROTO_EVENTS
 	${CMAKE_SOURCE_DIR}/proto/stub_event.proto
 	${CMAKE_SOURCE_DIR}/proto/market_event.proto
 	${CMAKE_SOURCE_DIR}/proto/signal_event.proto
+	${CMAKE_SOURCE_DIR}/proto/risk_event.proto
+	${CMAKE_SOURCE_DIR}/proto/order_event.proto
+	${CMAKE_SOURCE_DIR}/proto/fill_event.proto
+	${CMAKE_SOURCE_DIR}/proto/portfolio_snapshot.proto
 )
 
 target_link_libraries(LIB_PROTO_EVENTS PUBLIC
@@ -72,6 +76,10 @@ add_library(LIB_DEBUGGER
 )
 target_include_directories(LIB_DEBUGGER PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
+add_library(LIB_PORTFOLIO
+	src/services/portfolio/portfolio.cpp
+)
+target_include_directories(LIB_PORTFOLIO PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
 #PROGRAMS
 add_executable(socket_paths
@@ -103,22 +111,24 @@ add_executable(risk
 )
 target_link_common(risk)
 target_link_libraries(risk PRIVATE LIB_RPC)
+target_link_libraries(risk PRIVATE LIB_PORTFOLIO)
 
-# add_executable(order
-# 	src/services/order/main.cpp
-# )
-# target_link_common(order)
+add_executable(order
+	src/services/order/main.cpp
+)
+target_link_common(order)
 
-# add_executable(executor
-# 	src/services/executor/main.cpp
-# )
-# target_link_common(executor)
+add_executable(executor
+	src/services/executor/main.cpp
+)
+target_link_common(executor)
 
 add_executable(portfolio
 	src/services/portfolio/main.cpp
 )
 target_link_common(portfolio)
 target_link_libraries(portfolio PRIVATE LIB_RPC)
+target_link_libraries(portfolio PRIVATE LIB_PORTFOLIO)
 
 add_executable(debugger
 	src/services/debugger/main.cpp

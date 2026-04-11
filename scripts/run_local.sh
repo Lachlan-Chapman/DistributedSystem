@@ -41,8 +41,8 @@ cleanup() {
 	kill_process "market" "${MARKET_PID}"
 	kill_process "signal" "${SIGNAL_PID}"
 	kill_process "risk" "${RISK_PID}"
-	# kill_process "order" "${ORDER_PID}"
-	# kill_process "executor" "${EXECUTOR_PID}"
+	kill_process "order" "${ORDER_PID}"
+	kill_process "executor" "${EXECUTOR_PID}"
 	kill_process "portfolio" "${PORTFOLIO_PID}"
 }
 
@@ -91,13 +91,14 @@ run_process "debugger" DEBUG_PID
 
 #PORTFOLIO START
 run_process "portfolio" PORTFOLIO_PID
-wait_for_socket "${SOCKET_DIR}/portfolio_rpc.sock"
+SOCKET="$("${BIN_DIR}/socket_paths" "portfolio_rpc")"
+wait_for_socket "${SOCKET}"
 
-# #EXECUTOR START
-# run_process "executor" EXECUTOR_PID
+#EXECUTOR START
+run_process "executor" EXECUTOR_PID
 
-# #ORDER START
-# run_process "order" ORDER_PID
+#ORDER START
+run_process "order" ORDER_PID
 
 #RISK START
 run_process "risk" RISK_PID
@@ -107,7 +108,7 @@ run_process "signal" SIGNAL_PID
 
 #MARKET DATA START
 echo "Starting market"
-CSV_PATH="${CSV_PATH:-${ROOT_DIR}/data/binance/BTCUSD-1m-2026-01.csv}"
+CSV_PATH="${CSV_PATH:-${ROOT_DIR}/data/binance/BTCUSD-10-bar.csv}"
 SYMBOL="${SYMBOL:-BTCUSDT}"
 SPEED="${SPEED:-0.0}"
 

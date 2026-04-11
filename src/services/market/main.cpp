@@ -26,6 +26,7 @@ int main(int argc, char **argv) {
 
 	if(argc != 2) {
 		Debug::errorf("usage: %s <csv_path>", argv[0]);
+		Debug::shutdown();
 		return 1;
 	}
 
@@ -39,15 +40,16 @@ int main(int argc, char **argv) {
 	BinanceCsvReader reader(config.csv_path, config.symbol);
 	if(!reader.is_open()) {
 		Debug::errorf("failed to open csv: %s", config.csv_path.c_str());
+		Debug::shutdown();
 		return 1;
 	}
 	Debug::logf("successfully opened csv : %s", config.csv_path.c_str());
 
 	std::string downstream_path = Socket::path(Socket::Kind::Signal);
 	PipelineChannel pipeline_channel(nullptr, downstream_path.c_str());
-	Debug::logf("pipeline mode: %d", static_cast<int>(pipeline_channel.mode()));
 	if(!pipeline_channel.valid()) {
-		Debug::error("failed to create pipeline channel");
+		Debug::errorf("failed to create pipline channel @ %s", downstream_path.c_str());
+		Debug::shutdown();
 		return 1;
 	}
 	Debug::log("created pipeline channel");
@@ -72,20 +74,23 @@ int main(int argc, char **argv) {
 
 		std::string payload;
 		if(!event.SerializeToString(&payload)) {
-			std::cerr << "failed to serailize MarketEvent" << std::endl;
+			Debug::error("failed to serialize MarketEvent");
 			pipeline_channel.close();
+			Debug::shutdown();
 			return 1;
 		}
 
 		if(!pipeline_channel.send_message(payload)) {
-			std::cerr << "failed to send MarketEvent" << std::endl;;
+			Debug::error("failed to send MarketEvent");
 			pipeline_channel.close();
+			Debug::shutdown();
 			return 1;
 		}
 	}
 
-	std::cout << "sent MarketEvent over " << downstream_path << std::endl;
+	Debug::log("exiting");
 	pipeline_channel.close();
+	Debug::shutdown();
 	google::protobuf::ShutdownProtobufLibrary();
 	return 0;
 }

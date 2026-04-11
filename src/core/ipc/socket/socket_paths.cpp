@@ -32,6 +32,10 @@ static bool parse_kind(std::string_view arg, Socket::Kind &kind) {
 		kind = Socket::Kind::Portfolio;
 		return true;
 	}
+	if(arg == "portfolio_rpc") {
+		kind = Socket::Kind::PortfolioRPC;
+		return true;
+	}
 	return false;
 }
 
