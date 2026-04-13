@@ -1,10 +1,13 @@
 #include "services/debugger/debug_client.hpp"
 #include "core/ipc/pipeline/pipeline_channel.hpp"
 #include "core/ipc/rpc/rpc.hpp"
+
+#include "services/portfolio/portfolio.hpp"
+
 #include <iostream>
 #include <string>
 
-
+#include <stub_event.pb.h>
 #include <fill_event.pb.h>
 #include <portfolio_snapshot.pb.h>
 
@@ -54,8 +57,39 @@ int main(int argc, char **argv) {
 	}
 	Debug::log("accepted upstream connection");
 
+	Portfolio portfolio;
+	portfolio.set_balance("BTCUSDT", 1250.0);
 
 	while(true) {
+		auto request = rpc_server.recv_request();
+		if(request.status == RecvStatus::Error) {
+			Debug::error("failed to recieve request");
+			rpc_server.close();
+			return 1;
+		}
+		StubEvent stub;
+		if(!stub.ParseFromString(request.payload)) {
+			Debug::error("failed to parse StubEvent");
+			rpc_server.close();
+			return 1;
+		}
+		if(stub.message() == "get_snapshot") {
+			PortfolioSnapshot snapshot = portfolio.snapshot();
+			std::string snapshot_payload;
+			if(!snapshot.SerializeToString(&snapshot_payload)) {
+				Debug::error("failed to serailise PortfolioSnapshot");
+				rpc_server.close();
+			}
+			if(!rpc_server.send_response(snapshot_payload)) {
+				Debug::error("failed to send PortfolioSnapshot");
+				rpc_server.close();
+				return 1;
+			}
+			Debug::log("sent PortfolioSnapshot");
+		} else {
+			Debug::warnf("rpc request has no match :%s:", stub.message().c_str());
+		}
+
 		auto result = pipeline_channel.recv_message();
 		if(result.status == RecvStatus::Eof) {
 			Debug::log("EOF reached");

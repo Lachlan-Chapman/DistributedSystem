@@ -1,0 +1,7 @@
+syntax = "proto3";
+enum Action {
+		ACTION_UNSPECIFIED = 0;
+		BUY = 1;
+		SELL = 2;
+		HOLD = 3;
+	}

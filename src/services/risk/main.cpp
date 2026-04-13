@@ -3,10 +3,15 @@
 #include "core/ipc/rpc/rpc.hpp"
 #include "services/debugger/debug_client.hpp"
 
+#include "services/risk/always_action_strategy.hpp"
+#include "services/risk/portfolio_protection.hpp"
+
 #include <iostream>
 
+#include <stub_event.pb.h>
 #include <signal_event.pb.h>
 #include <risk_event.pb.h>
+#include <portfolio_snapshot.pb.h>
 
 
 int main(int argc, char **argv) {
@@ -44,6 +49,9 @@ int main(int argc, char **argv) {
 	}
 	Debug::log("accepted upstream connection");
 
+	std::uint64_t sequence = 1;
+	AlwaysAction always_action;
+	PortfolioProtection portfolio_protection;
 	while(true) {
 		auto result = pipeline_channel.recv_message();
 		if(result.status == RecvStatus::Eof) {
@@ -59,8 +67,8 @@ int main(int argc, char **argv) {
 			return 1;
 		}
 
-		SignalEvent event;
-		if(!event.ParseFromString(result.payload)) {
+		SignalEvent signal;
+		if(!signal.ParseFromString(result.payload)) {
 			Debug::error("failed to parse SignalEvent");
 			pipeline_channel.close();
 			rpc_client.close();
@@ -68,13 +76,72 @@ int main(int argc, char **argv) {
 			return 1;
 		}
 
+		std::optional<RiskEvent> risk = always_action.on_signal(signal);
+		if(!risk) {continue;}
 
-		RiskEvent risk;
-		risk.set_sequence(event.sequence());
-		risk.set_event_time_ms(event.event_time_ms());
+		risk->set_sequence(sequence++);
+		risk->set_event_time_ms(signal.event_time_ms());
 
+		//request portfolio snapshot
+		StubEvent snapshot_request;
+		snapshot_request.set_message("get_snapshot");
 		std::string payload;
-		if(!risk.SerializeToString(&payload)) {
+		if(!snapshot_request.SerializeToString(&payload)) {
+			Debug::error("failed to serialize StubEvent");
+			pipeline_channel.close();
+			rpc_client.close();
+			Debug::shutdown();
+			return 1;
+		}
+		if(!rpc_client.send_request(payload)) {
+			Debug::error("failed to send StubEvent");
+			pipeline_channel.close();
+			rpc_client.close();
+			Debug::shutdown();
+			return 1;
+		}
+		Debug::log("sent rpc rquest");
+		//get PortfolioSnapshot response
+		RecvMessageResult recv_result = rpc_client.recv_response();
+		if(recv_result.status != RecvStatus::Ok) {
+			Debug::error("failed to recieve PortfolioSnapshot");
+			pipeline_channel.close();
+			rpc_client.close();
+			Debug::shutdown();
+			return 1;
+		}
+		
+		//convert to PortfolioSnapshot event
+		PortfolioSnapshot snapshot;
+		if(!snapshot.ParseFromString(recv_result.payload)) {
+			Debug::error("failed to parse PortfolioSnapshot");
+			pipeline_channel.close();
+			rpc_client.close();
+			Debug::shutdown();
+			return 1;
+		}
+
+		//process portfolio snapshot
+		bool can_action = false;
+		if(risk->action() == Action::BUY) {
+			can_action = portfolio_protection.can_buy(
+				snapshot,
+				risk->symbol(),
+				signal.close() * risk->amount()
+			);
+		} else if(risk->action() == Action::SELL) {
+			can_action = portfolio_protection.can_sell(
+				snapshot,
+				risk->symbol(),
+				risk->amount()
+			);
+		}
+
+		if(!can_action) {continue;} //block cant action order
+		//else send the risk to the order to place
+
+		
+		if(!risk->SerializeToString(&payload)) {
 			Debug::error("failed to serialize RiskEvent");
 			pipeline_channel.close();
 			rpc_client.close();

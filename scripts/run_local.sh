@@ -108,7 +108,7 @@ run_process "signal" SIGNAL_PID
 
 #MARKET DATA START
 echo "Starting market"
-CSV_PATH="${CSV_PATH:-${ROOT_DIR}/data/binance/BTCUSD-10-bar.csv}"
+CSV_PATH="${CSV_PATH:-${ROOT_DIR}/data/binance/BTCUSD-1m-2026-01.csv}"
 SYMBOL="${SYMBOL:-BTCUSDT}"
 SPEED="${SPEED:-0.0}"
 

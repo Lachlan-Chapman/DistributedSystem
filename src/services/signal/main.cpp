@@ -2,28 +2,19 @@
 
 #include "services/debugger/debug_client.hpp"
 #include "core/ipc/pipeline/pipeline_channel.hpp"
+#include "services/signal/momentum_strategy.hpp"
 
 #include <iostream>
 #include <cerrno>
 #include <cstring>
 #include <string>
-#include <unordered_map>
+
 
 #include <market_event.pb.h>
 #include <signal_event.pb.h>
 
-enum class Direction {
-	None,
-	Up,
-	Down
-};
 
-struct SymbolState {
-	double last_close = 0.0;
-	bool has_last_close = false;
-	Direction last_direction = Direction::None;
-	int streak = 0;
-};
+
 
 
 int main(int argc, char **argv) {
@@ -50,8 +41,9 @@ int main(int argc, char **argv) {
 	}
 	Debug::log("accepted upstream connection");
 
-	std::unordered_map<std::string, SymbolState> states;
+	
 	std::uint64_t sequence = 1;
+	MomentumStrategy momentum_strat;
 	while(true) {
 		//get data length prefix
 		auto result = pipeline_channel.recv_message();
@@ -76,55 +68,24 @@ int main(int argc, char **argv) {
 			Debug::shutdown();
 			return 1;
 		}
+		
+		
+		std::optional<SignalEvent> signal = momentum_strat.on_market(event);
+		if(!signal) {continue;}
 
-
-		auto &state = states[event.symbol()];
-		double close = event.close();
-		if(!state.has_last_close) {
-			state.last_close = close;
-			state.has_last_close = true;
-			continue;
-		}
-
-		Direction direction = Direction::None;
-		if(close > state.last_close) {direction = Direction::Up;}
-		else if(close < state.last_close) {direction = Direction::Down;}
-
-		if(direction == state.last_direction) {state.streak++;}
-		else{
-			state.streak = 1;
-			state.last_direction = direction;
-		}
-
-		SignalEvent_Action action = SignalEvent_Action::SignalEvent_Action_ACTION_UNSPECIFIED;
-		if(state.streak >= 3) {
-			if(direction == Direction::Up) {action = SignalEvent_Action::SignalEvent_Action_BUY;}
-			else if(direction == Direction::Down) {action = SignalEvent_Action::SignalEvent_Action_SELL;}
-		}
-
-		state.last_close = close;
-		SignalEvent signal;
-		signal.set_sequence(sequence++);
-		signal.set_event_time_ms(event.event_time_ms());
-		signal.set_symbol(event.symbol());
-		signal.set_action(action);
-		signal.set_close(event.close());
-		signal.set_streak(state.streak);
-
+		signal->set_sequence(sequence++);
 		std::string payload;
-		if(!signal.SerializeToString(&payload)) {
+		if(!signal->SerializeToString(&payload)) {
 			Debug::error("failed to serialize SignalEvent");
 			pipeline_channel.close();
 			Debug::shutdown();
 			return 1;
 		}
-		if(action != SignalEvent_Action::SignalEvent_Action_ACTION_UNSPECIFIED) {
-			if(!pipeline_channel.send_message(payload)) {
-				Debug::error("failed to send SignalEvent");
-				pipeline_channel.close();
-				Debug::shutdown();
-				return 1;
-			}
+		if(!pipeline_channel.send_message(payload)) {
+			Debug::error("failed to send SignalEvent");
+			pipeline_channel.close();
+			Debug::shutdown();
+			return 1;
 		}
 	}
 	Debug::log("exiting");

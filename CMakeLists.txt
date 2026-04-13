@@ -22,11 +22,10 @@ set(GENERATED_DIRECTORY ${CMAKE_BINARY_DIR}/generated)
 find_package(Protobuf REQUIRED)
 find_package(absl REQUIRED) #googles support cpp lib
 
-file(MAKE_DIRECTORY
-	${GENERATED_DIRECTORY}
-)
+file(MAKE_DIRECTORY ${GENERATED_DIRECTORY})
 
 add_library(LIB_PROTO_EVENTS
+	${CMAKE_SOURCE_DIR}/proto/action.proto
 	${CMAKE_SOURCE_DIR}/proto/stub_event.proto
 	${CMAKE_SOURCE_DIR}/proto/market_event.proto
 	${CMAKE_SOURCE_DIR}/proto/signal_event.proto
@@ -76,17 +75,7 @@ add_library(LIB_DEBUGGER
 )
 target_include_directories(LIB_DEBUGGER PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
-add_library(LIB_PORTFOLIO
-	src/services/portfolio/portfolio.cpp
-)
-target_include_directories(LIB_PORTFOLIO PUBLIC ${CMAKE_SOURCE_DIR}/src)
-
 #PROGRAMS
-add_executable(socket_paths
-	src/core/ipc/socket/socket_paths.cpp
-)
-target_link_libraries(socket_paths PRIVATE LIB_SOCKET)
-
 function(target_link_common target)
 	target_link_libraries(${target} PRIVATE
 		LIB_PROTO_EVENTS
@@ -95,45 +84,57 @@ function(target_link_common target)
 	)
 endfunction()
 
+add_executable(socket_paths src/core/ipc/socket/socket_paths.cpp)
+target_link_libraries(socket_paths PRIVATE LIB_SOCKET)
+
+
+#MARKET
 add_executable(market
 	src/services/market/main.cpp
 	src/services/market/binance_csv_reader.cpp
 )
 target_link_common(market)
 
-add_executable(signal 
-	src/services/signal/main.cpp
-)
+
+#SIGNAL
+add_library(LIB_SIGNAL src/services/signal/momentum_strategy.cpp)
+target_link_libraries(LIB_SIGNAL PUBLIC LIB_PROTO_EVENTS)
+target_include_directories(LIB_SIGNAL PUBLIC ${CMAKE_SOURCE_DIR}/src)
+
+add_executable(signal src/services/signal/main.cpp)
 target_link_common(signal)
+target_link_libraries(signal PRIVATE LIB_SIGNAL)
 
-add_executable(risk
-	src/services/risk/main.cpp
+
+#RISK
+add_library(LIB_RISK
+	"src/services/risk/portfolio_protection.cpp"
+	"src/services/risk/always_action_strategy.cpp"
 )
+target_link_libraries(LIB_RISK PUBLIC LIB_PROTO_EVENTS)
+target_include_directories(LIB_RISK PUBLIC ${CMAKE_SOURCE_DIR}/src)
+
+add_executable(risk src/services/risk/main.cpp)
 target_link_common(risk)
-target_link_libraries(risk PRIVATE LIB_RPC)
-target_link_libraries(risk PRIVATE LIB_PORTFOLIO)
+target_link_libraries(risk PRIVATE LIB_RPC LIB_RISK)
 
-add_executable(order
-	src/services/order/main.cpp
-)
+
+#ORDER
+add_executable(order src/services/order/main.cpp)
 target_link_common(order)
 
-add_executable(executor
-	src/services/executor/main.cpp
-)
+add_executable(executor src/services/executor/main.cpp)
 target_link_common(executor)
 
-add_executable(portfolio
-	src/services/portfolio/main.cpp
-)
-target_link_common(portfolio)
-target_link_libraries(portfolio PRIVATE LIB_RPC)
-target_link_libraries(portfolio PRIVATE LIB_PORTFOLIO)
 
-add_executable(debugger
-	src/services/debugger/main.cpp
-)
-target_link_libraries(debugger PRIVATE
-	LIB_SOCKET
-	LIB_DEBUGGER
-)
+#PORTFOLIO
+add_library(LIB_PORTFOLIO src/services/portfolio/portfolio.cpp)
+target_link_libraries(LIB_PORTFOLIO PUBLIC LIB_PROTO_EVENTS)
+target_include_directories(LIB_PORTFOLIO PUBLIC ${CMAKE_SOURCE_DIR}/src)
+
+add_executable(portfolio src/services/portfolio/main.cpp)
+target_link_common(portfolio)
+target_link_libraries(portfolio PRIVATE LIB_RPC LIB_PORTFOLIO)
+
+add_executable(debugger src/services/debugger/main.cpp)
+target_link_libraries(debugger PRIVATE LIB_SOCKET LIB_DEBUGGER)

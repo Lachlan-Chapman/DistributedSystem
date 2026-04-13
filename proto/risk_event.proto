@@ -1,5 +1,9 @@
 syntax = "proto3";
+import "proto/action.proto";
 message RiskEvent {
 	uint64 sequence = 1;
 	uint64 event_time_ms = 2;
+	string symbol = 3;	
+	Action action = 4;
+	double amount = 5;
 }

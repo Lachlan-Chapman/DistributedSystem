@@ -1,7 +1,11 @@
 #pragma once
+
+
 #include <unordered_map>
 #include <string>
 #include <cstdint>
+
+#include <portfolio_snapshot.pb.h>
 
 namespace Assets {
 	inline constexpr char BTC[] = "BTC";
@@ -13,17 +17,6 @@ namespace Assets {
 
 class Portfolio {
 public:
-	struct Snapshot {
-		std::uint64_t timestamp_ms;
-		std::unordered_map<std::string, double> balances;
-	};
-
-	enum class Asset {
-		BTC,
-		ETH,
-		USD
-	};
-
 	Portfolio() = default;
 	~Portfolio() = default;
 
@@ -32,7 +25,7 @@ public:
 	void adjust_balance(const std::string &asset, double amount);
 	
 	
-	Snapshot snapshot() const;
+	PortfolioSnapshot snapshot();
 	
 	void remove_asset(const std::string &asset);
 	void clear_inventory();
@@ -40,5 +33,5 @@ public:
 
 private:
 	std::unordered_map<std::string, double> balances_;
-
+	std::uint64_t sequence_ = 1;
 };

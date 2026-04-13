@@ -8,7 +8,7 @@ void Portfolio::set_balance(const std::string &asset, double amount) {
 double Portfolio::get_balance(const std::string &asset) const {
 	auto iterator = balances_.find(asset);
 	if(iterator == balances_.end()) {
-		return -1.0;
+		return 0.0;
 	}
 	return iterator->second;
 }
@@ -17,14 +17,21 @@ void Portfolio::adjust_balance(const std::string &asset, double amount) {
 	balances_[asset] += amount;
 }
 
-Portfolio::Snapshot Portfolio::snapshot() const {
+PortfolioSnapshot Portfolio::snapshot() {
 	const auto now = std::chrono::system_clock::now().time_since_epoch();
-	return Snapshot{
-		.timestamp_ms = static_cast<std::uint64_t>(
+	PortfolioSnapshot snapshot;
+	snapshot.set_sequence(sequence_++);
+	snapshot.set_event_time_ms(
+		static_cast<std::uint64_t>(
 			std::chrono::duration_cast<std::chrono::milliseconds>(now).count()
-		),
-		.balances = balances_
-	};
+		)
+	);
+	auto *balances = snapshot.mutable_balances();
+	for(const auto &[asset, amount] : balances_) {
+		(*balances)[asset] = amount;
+	}
+
+	return snapshot;
 }
 
 void Portfolio::remove_asset(const std::string &asset) {

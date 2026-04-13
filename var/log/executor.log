@@ -1,6 +1,4 @@
 Debug Client: Initialised
 [INFO] [executor] starting
-validation suceeded: (1, 1)[INFO] [executor] pipeline created
-validation suceeded: (2, 2)[INFO] [executor] EOF reached
-validation suceeded: (3, 3)[INFO] [executor] exiting
-validation suceeded: (4, 4)Debug Client: Shutdown
+[INFO] [executor] pipeline created
+[INFO] [executor] EOF reached

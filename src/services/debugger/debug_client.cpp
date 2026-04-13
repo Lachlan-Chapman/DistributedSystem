@@ -176,7 +176,7 @@ void Debug::send_plain(
 		return;
 	}
 	if(ack_header.sequence == log_header.sequence) {
-		std::cerr << "validation suceeded: (" << ack_header.sequence << ", " << log_header.sequence << ")";
+		//std::cerr << "validation suceeded: (" << ack_header.sequence << ", " << log_header.sequence << ")";
 	} else {
 		std::cerr << "validation failed: (" << ack_header.sequence << ", " << log_header.sequence << ")";
 	}

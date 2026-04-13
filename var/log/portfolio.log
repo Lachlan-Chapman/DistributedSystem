@@ -1,9 +1,8 @@
 Debug Client: Initialised
 [INFO] [portfolio] starting
-validation suceeded: (1, 1)[INFO] [portfolio] created RPC server
-validation suceeded: (2, 2)[INFO] [portfolio] created pipeline channel
-validation suceeded: (3, 3)[INFO] [portfolio] accepted RPC client
-validation suceeded: (4, 4)[INFO] [portfolio] accepted upstream connection
-validation suceeded: (5, 5)[INFO] [portfolio] EOF reached
-validation suceeded: (6, 6)[INFO] [portfolio] exiting
-validation suceeded: (7, 7)Debug Client: Shutdown
+[INFO] [portfolio] created RPC server
+[INFO] [portfolio] created pipeline channel
+[INFO] [portfolio] accepted RPC client
+[INFO] [portfolio] accepted upstream connection
+[INFO] [portfolio] sent PortfolioSnapshot
+[INFO] [portfolio] EOF reached
