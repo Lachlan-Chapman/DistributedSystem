@@ -34,7 +34,10 @@ public:
 	bool expects_downstream() const;
 	bool has_downstream() const;
 	bool valid() const; //listener socket exist
-	
+
+	int upstream_fd() const;
+	int downstream_fd() const;
+
 	void close() noexcept;
 private:
 	Mode mode_ = Mode::None;

@@ -53,7 +53,6 @@ void DebugServer::run() {
 				remove_client(i);
 				continue;
 			}
-
 			
 			++i;
 		}

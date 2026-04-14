@@ -8,5 +8,7 @@ std::optional<RiskEvent> AlwaysAction::on_signal(const SignalEvent &signal) {
 	RiskEvent risk;
 	risk.set_symbol(signal.symbol());
 	risk.set_action(signal.action());
+	if(signal.action() == Action::BUY) {risk.set_amount(100.0);}
+	if(signal.action() == Action::SELL) {risk.set_amount(0.1);}
 	return risk;
 }

@@ -66,6 +66,14 @@ bool PipelineChannel::valid() const {
 	return false;
 }
 
+int PipelineChannel::upstream_fd() const {
+	return upstream_connection_.fd();
+}
+
+int PipelineChannel::downstream_fd() const {
+	return downstream_connection_.fd();
+}
+
 void PipelineChannel::close() noexcept {
 	upstream_connection_.close();
 	listener_.close();

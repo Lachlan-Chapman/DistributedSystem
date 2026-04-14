@@ -1,6 +1,9 @@
 #pragma once
+#include <optional>
+
 #include <signal_event.pb.h>
 #include <risk_event.pb.h>
+
 
 class AlwaysAction {
 

@@ -2,3 +2,6 @@ Debug Client: Initialised
 [INFO] [signal] starting
 [INFO] [signal] created pipeline channel
 [INFO] [signal] accepted upstream connection
+[INFO] [signal] EOF reached
+[INFO] [signal] exiting
+Debug Client: Shutdown
