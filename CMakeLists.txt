@@ -26,13 +26,13 @@ file(MAKE_DIRECTORY ${GENERATED_DIRECTORY})
 
 add_library(LIB_PROTO_EVENTS
 	${CMAKE_SOURCE_DIR}/proto/action.proto
-	${CMAKE_SOURCE_DIR}/proto/stub_event.proto
 	${CMAKE_SOURCE_DIR}/proto/market_event.proto
 	${CMAKE_SOURCE_DIR}/proto/signal_event.proto
 	${CMAKE_SOURCE_DIR}/proto/risk_event.proto
 	${CMAKE_SOURCE_DIR}/proto/order_event.proto
 	${CMAKE_SOURCE_DIR}/proto/fill_event.proto
 	${CMAKE_SOURCE_DIR}/proto/portfolio_snapshot.proto
+	${CMAKE_SOURCE_DIR}/proto/rpc_request.proto
 )
 
 target_link_libraries(LIB_PROTO_EVENTS PUBLIC
@@ -75,12 +75,18 @@ add_library(LIB_DEBUGGER
 )
 target_include_directories(LIB_DEBUGGER PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
+add_library(LIB_TIME
+	src/core/time/time.cpp
+)
+target_include_directories(LIB_TIME PUBLIC ${CMAKE_SOURCE_DIR}/src)
+
 #PROGRAMS
 function(target_link_common target)
 	target_link_libraries(${target} PRIVATE
 		LIB_PROTO_EVENTS
 		LIB_SOCKET
 		LIB_DEBUGGER
+		LIB_TIME
 	)
 endfunction()
 

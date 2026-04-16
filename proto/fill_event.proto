@@ -1,5 +1,18 @@
 syntax = "proto3";
+import "proto/action.proto";
 message FillEvent {
+	//message meta data
 	uint64 sequence = 1;
 	uint64 event_time_ms = 2;
+
+	//market meta data
+	string symbol = 3;
+	string base_asset = 4;
+	string quote_asset = 5;
+
+	//fill data
+	Action action = 6;
+	double quote_quantity = 7;
+	double filled_quantity = 8;
+	double fill_price = 9;
 }

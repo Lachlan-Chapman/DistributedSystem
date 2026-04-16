@@ -32,10 +32,9 @@ std::optional<SignalEvent> MomentumStrategy::on_market(const MarketEvent &event)
 	}
 
 	SignalEvent signal;
-	signal.set_event_time_ms(event.event_time_ms());
+	signal.set_venue(event.venue());
 	signal.set_symbol(event.symbol());
+	signal.set_reference_price(event.close());
 	signal.set_action(action);
-	signal.set_close(event.close());
-	signal.set_streak(state.streak);
 	return signal;
 }

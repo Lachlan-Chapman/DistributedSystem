@@ -1,4 +1,5 @@
 #include "services/risk/always_action_strategy.hpp"
+#include "core/market/asset.hpp"
 #include <action.pb.h>
 std::optional<RiskEvent> AlwaysAction::on_signal(const SignalEvent &signal) {
 	
@@ -8,7 +9,7 @@ std::optional<RiskEvent> AlwaysAction::on_signal(const SignalEvent &signal) {
 	RiskEvent risk;
 	risk.set_symbol(signal.symbol());
 	risk.set_action(signal.action());
-	if(signal.action() == Action::BUY) {risk.set_amount(100.0);}
-	if(signal.action() == Action::SELL) {risk.set_amount(0.1);}
+	risk.set_reference_price(signal.reference_price());
+	risk.set_quantity(0.1); //buy or sell 0.1btc
 	return risk;
 }

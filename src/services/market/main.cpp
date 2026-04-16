@@ -1,5 +1,8 @@
 #include <arpa/inet.h>
 #include "core/ipc/pipeline/pipeline_channel.hpp"
+#include "services/market/binance_csv_reader.hpp"
+#include "services/debugger/debug_client.hpp"
+#include "core/time/time.hpp"
 
 #include <cerrno>
 #include <iostream>
@@ -8,8 +11,7 @@
 
 #include <market_event.pb.h>
 
-#include "services/market/binance_csv_reader.hpp"
-#include "services/debugger/debug_client.hpp"
+
 
 
 struct ReplayConfig {
@@ -58,19 +60,16 @@ int main(int argc, char **argv) {
 	while(auto bar = reader.next()) {
 		MarketEvent event;
 		event.set_sequence(sequence++);
-		event.set_event_time_ms(bar->open_time_ms);
+		event.set_event_time_ms(static_cast<std::uint64_t>(Time::now_ms()));
+		
 		event.set_venue("BINANCE");
 		event.set_symbol(bar->symbol);
+		
 		event.set_open(bar->open);
 		event.set_high(bar->high);
 		event.set_low(bar->low);
 		event.set_close(bar->close);
 		event.set_volume(bar->volume);
-
-		std::cout
-			<< event.sequence() << " "
-			<< event.symbol() << " "
-			<< event.close() << "\n";
 
 		std::string payload;
 		if(!event.SerializeToString(&payload)) {

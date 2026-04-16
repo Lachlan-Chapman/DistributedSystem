@@ -1,9 +1,19 @@
 syntax = "proto3";
 import "proto/action.proto";
 message RiskEvent {
+	//message meta data
 	uint64 sequence = 1;
 	uint64 event_time_ms = 2;
-	string symbol = 3;	
-	Action action = 4;
-	double amount = 5;
+	
+	//market meta data
+	string symbol = 3;
+	string base_asset = 4;
+	string quote_asset = 5;
+
+	//market context
+	double reference_price = 6;
+
+	//risk data
+	Action action = 7;
+	double quantity = 8; //quantity of base_asset approved for trading
 }

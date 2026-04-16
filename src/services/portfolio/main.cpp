@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-#include <stub_event.pb.h>
+#include <rpc_request.pb.h>
 #include <fill_event.pb.h>
 #include <portfolio_snapshot.pb.h>
 
@@ -137,14 +137,14 @@ int main(int argc, char **argv) {
 				goto CLEANUP;
 			}
 
-			StubEvent stub;
-			if(!stub.ParseFromString(request.payload)) {
+			RpcRequest rpc_;
+			if(!rpc_.ParseFromString(request.payload)) {
 				Debug::error("failed to parse StubEvent");
 				RETURN_STATUS = 1;
 				goto CLEANUP;
 			}
 
-			if(stub.message() == "get_snapshot") {
+			if(rpc_.procedure() == Procedure::PORTFOLIO_SNAPSHOT) {
 				PortfolioSnapshot snapshot = portfolio.snapshot();
 				std::string snapshot_payload;
 				if(!snapshot.SerializeToString(&snapshot_payload)) {
@@ -159,7 +159,7 @@ int main(int argc, char **argv) {
 				}
 				//Debug::log("sent PortfolioSnapshot");
 			} else {
-				Debug::warnf("rpc request has no match for [%s]", stub.message().c_str());
+				Debug::warnf("rpc request has no match for [%d]", static_cast<int>(rpc_.procedure()));
 			}
 		}
 		if(rpc_poll.revents & (POLLERR | POLLHUP | POLLNVAL)) {

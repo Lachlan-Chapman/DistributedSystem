@@ -1,0 +1,9 @@
+syntax = "proto3";
+enum Procedure {
+	PROCEDURE_UNSPECIFIED = 0;
+	PORTFOLIO_SNAPSHOT = 1;
+}
+message RpcRequest {
+	string caller = 1;
+	Procedure procedure = 2;
+}

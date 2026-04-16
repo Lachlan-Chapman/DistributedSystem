@@ -2,5 +2,5 @@ syntax = "proto3";
 message PortfolioSnapshot {
 	uint64 sequence = 1;
 	uint64 event_time_ms = 2;
-	map<string, double> balances = 3;
+	map<string, double> balances = 3; //asset code -> balance
 }

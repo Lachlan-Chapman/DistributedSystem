@@ -15,6 +15,7 @@ int main(int argc, char **argv) {
 	std::string upstream_path = Socket::path(Socket::Kind::Order).c_str();
 	std::string downstream_path = Socket::path(Socket::Kind::Executor).c_str();
 	PipelineChannel pipeline_channel(upstream_path.c_str(), downstream_path.c_str());
+	
 	if(!pipeline_channel.valid()) {
 		Debug::errorf("failed to create pipline channel @ %s", downstream_path.c_str());
 		Debug::shutdown();
@@ -29,6 +30,7 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
+	std::uint64_t sequence = 1;
 	while(true) {
 		auto result = pipeline_channel.recv_message();
 		if(result.status == RecvStatus::Eof) {
@@ -55,6 +57,7 @@ int main(int argc, char **argv) {
 		OrderEvent order;
 		order.set_sequence(event.sequence());
 		order.set_event_time_ms(event.event_time_ms());
+
 		std::string payload;
 		if(!order.SerializeToString(&payload)) {
 			Debug::error("failed to serialize OrderEvent");

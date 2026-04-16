@@ -2,13 +2,14 @@
 #include "core/ipc/pipeline/pipeline_channel.hpp"
 #include "core/ipc/rpc/rpc.hpp"
 #include "services/debugger/debug_client.hpp"
+#include "core/time/time.hpp"
 
 #include "services/risk/always_action_strategy.hpp"
 #include "services/risk/portfolio_protection.hpp"
 
 #include <iostream>
 
-#include <stub_event.pb.h>
+#include <rpc_request.pb.h>
 #include <signal_event.pb.h>
 #include <risk_event.pb.h>
 #include <portfolio_snapshot.pb.h>
@@ -79,11 +80,12 @@ int main(int argc, char **argv) {
 		if(!risk) {continue;} //nothing to risk in this action
 
 		risk->set_sequence(sequence++);
-		risk->set_event_time_ms(signal.event_time_ms());
+		risk->set_event_time_ms(static_cast<std::uint64_t>(Time::now_ms()));
 
 		//request portfolio snapshot
-		StubEvent snapshot_request;
-		snapshot_request.set_message("get_snapshot");
+		RpcRequest snapshot_request;
+		snapshot_request.set_caller(argv[0]);
+		snapshot_request.set_procedure(Procedure::PORTFOLIO_SNAPSHOT);
 		std::string payload;
 		if(!snapshot_request.SerializeToString(&payload)) {
 			Debug::error("failed to serialize StubEvent");
@@ -95,7 +97,7 @@ int main(int argc, char **argv) {
 			RETURN_STATUS = 1;
 			goto CLEANUP;
 		}
-		Debug::log("sent rpc rquest");
+		//Debug::log("sent rpc rquest");
 
 		RecvMessageResult recv_result = rpc_client.recv_response();
 		if(recv_result.status == RecvStatus::Eof) {
@@ -124,17 +126,17 @@ int main(int argc, char **argv) {
 			can_action = portfolio_protection.can_buy(
 				snapshot,
 				risk->symbol(),
-				risk->amount()
+				risk->reference_price() * risk->quantity()
 			);
 		} else if(risk->action() == Action::SELL) {
 			can_action = portfolio_protection.can_sell(
 				snapshot,
 				risk->symbol(),
-				risk->amount()
+				risk->quantity()
 			);
 		}
 
-		if(!can_action) {continue;} //block cant action order
+		if(!can_action) {continue;} //block 'cant action' order
 
 		//else send the risk to the order to place
 		if(!risk->SerializeToString(&payload)) {
