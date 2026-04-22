@@ -2,6 +2,8 @@ Debug Client: Initialised
 [INFO] [signal] starting
 [INFO] [signal] created pipeline channel
 [INFO] [signal] accepted upstream connection
+[INFO] [signal] signal BUY BTCUSDT close=103.000000 streak=3
+[INFO] [signal] signal SELL BTCUSDT close=100.000000 streak=3
 [INFO] [signal] EOF reached
-[INFO] [signal] exiting
+[INFO] [signal] exiting (0)
 Debug Client: Shutdown

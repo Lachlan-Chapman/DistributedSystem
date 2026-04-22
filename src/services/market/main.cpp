@@ -2,6 +2,7 @@
 #include "core/ipc/pipeline/pipeline_channel.hpp"
 #include "services/market/binance_csv_reader.hpp"
 #include "services/debugger/debug_client.hpp"
+#include "core/market/asset.hpp"
 #include "core/time/time.hpp"
 
 #include <cerrno>
@@ -16,7 +17,7 @@
 
 struct ReplayConfig {
 	std::string csv_path;
-	std::string symbol;
+	TradingPair trading_pair;
 	double speed = 0.0; //0.0 = no sleep / max speed
 };
 
@@ -35,11 +36,11 @@ int main(int argc, char **argv) {
 	const char *csv_path = argv[1];	
 	ReplayConfig config {
 		.csv_path = csv_path,
-		.symbol = "BTCUSDT",
+		.trading_pair = Symbols::BTCUSDT,
 		.speed = 0.0
 	};
 
-	BinanceCsvReader reader(config.csv_path, config.symbol);
+	BinanceCsvReader reader(config.csv_path, std::string(config.trading_pair.symbol));
 	if(!reader.is_open()) {
 		Debug::errorf("failed to open csv: %s", config.csv_path.c_str());
 		Debug::shutdown();

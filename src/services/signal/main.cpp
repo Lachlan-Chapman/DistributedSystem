@@ -45,7 +45,8 @@ int main(int argc, char **argv) {
 		auto result = pipeline_channel.recv_message();
 		if(result.status == RecvStatus::Eof) {
 			Debug::log("EOF reached");
-			break;
+			RETURN_STATUS = 0;
+			goto CLEANUP;
 		}
 
 		if(result.status == RecvStatus::Error) {

@@ -80,6 +80,11 @@ add_library(LIB_TIME
 )
 target_include_directories(LIB_TIME PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
+add_library(LIB_ASSET
+	src/core/market/asset.cpp
+)
+target_include_directories(LIB_ASSET PUBLIC ${CMAKE_SOURCE_DIR}/src)
+
 #PROGRAMS
 function(target_link_common target)
 	target_link_libraries(${target} PRIVATE
@@ -122,7 +127,7 @@ target_include_directories(LIB_RISK PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
 add_executable(risk src/services/risk/main.cpp)
 target_link_common(risk)
-target_link_libraries(risk PRIVATE LIB_RPC LIB_RISK)
+target_link_libraries(risk PRIVATE LIB_RPC LIB_RISK LIB_ASSET)
 
 
 #ORDER
@@ -140,7 +145,7 @@ target_include_directories(LIB_PORTFOLIO PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
 add_executable(portfolio src/services/portfolio/main.cpp)
 target_link_common(portfolio)
-target_link_libraries(portfolio PRIVATE LIB_RPC LIB_PORTFOLIO)
+target_link_libraries(portfolio PRIVATE LIB_RPC LIB_PORTFOLIO LIB_ASSET)
 
 add_executable(debugger src/services/debugger/main.cpp)
 target_link_libraries(debugger PRIVATE LIB_SOCKET LIB_DEBUGGER)

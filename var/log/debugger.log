@@ -1,32 +1,40 @@
 Debug Server Starting
 Debug Server Started
-[INFO] [PIPELINE] [portfolio_18236]: starting
-[INFO] [PIPELINE] [portfolio_18236]: created pipeline channel
-[INFO] [PIPELINE] [portfolio_18236]: created RPC server
-[INFO] [PIPELINE] [executor_18240]: starting
-[INFO] [PIPELINE] [executor_18240]: pipeline created
-[INFO] [PIPELINE] [portfolio_18236]: accepted upstream connection
-[INFO] [PIPELINE] [order_18243]: starting
-[INFO] [PIPELINE] [order_18243]: pipeline created
-[INFO] [PIPELINE] [risk_18246]: starting
-[INFO] [PIPELINE] [risk_18246]: created pipeline channel
-[INFO] [PIPELINE] [portfolio_18236]: accepted RPC client
-[INFO] [PIPELINE] [risk_18246]: connected portfolio RPC
-[INFO] [PIPELINE] [signal_18253]: starting
-[INFO] [PIPELINE] [signal_18253]: created pipeline channel
-[INFO] [PIPELINE] [risk_18246]: accepted upstream connection
-[INFO] [PIPELINE] [market_18256]: starting
-[INFO] [PIPELINE] [market_18256]: successfully opened csv : /Users/lachlanchapman/Desktop/DistributedSystem/data/binance/BTCUSD-1m-2026-01.csv
-[INFO] [PIPELINE] [market_18256]: created pipeline channel
-[INFO] [PIPELINE] [signal_18253]: accepted upstream connection
-[INFO] [PIPELINE] [market_18256]: exiting
-[INFO] [PIPELINE] [signal_18253]: EOF reached
-[INFO] [PIPELINE] [signal_18253]: exiting
-[INFO] [PIPELINE] [risk_18246]: pipeline EOF reached
-[INFO] [PIPELINE] [risk_18246]: exiting (0)
-[INFO] [PIPELINE] [order_18243]: EOF reached
-[INFO] [PIPELINE] [portfolio_18236]: rpc EOF reached
-[INFO] [PIPELINE] [order_18243]: exiting
-[INFO] [PIPELINE] [portfolio_18236]: exiting (0)
-[INFO] [PIPELINE] [executor_18240]: EOF reached
-[INFO] [PIPELINE] [executor_18240]: exiting
+[INFO] [PIPELINE] [portfolio_43698]: starting
+[INFO] [PIPELINE] [portfolio_43698]: created pipeline channel
+[INFO] [PIPELINE] [portfolio_43698]: created RPC server
+[INFO] [PIPELINE] [executor_43707]: starting
+[INFO] [PIPELINE] [executor_43707]: pipeline created
+[INFO] [PIPELINE] [portfolio_43698]: accepted upstream connection
+[INFO] [PIPELINE] [order_43713]: starting
+[INFO] [PIPELINE] [order_43713]: pipeline created
+[INFO] [PIPELINE] [risk_43719]: starting
+[INFO] [PIPELINE] [risk_43719]: created pipeline channel
+[INFO] [PIPELINE] [portfolio_43698]: accepted RPC client
+[INFO] [PIPELINE] [risk_43719]: connected portfolio RPC
+[INFO] [PIPELINE] [signal_43734]: starting
+[INFO] [PIPELINE] [signal_43734]: created pipeline channel
+[INFO] [PIPELINE] [risk_43719]: accepted upstream connection
+[INFO] [PIPELINE] [market_43738]: starting
+[INFO] [PIPELINE] [market_43738]: successfully opened csv : /Users/lachlanchapman/Desktop/DistributedSystem/data/binance/BTCUSD-test.csv
+[INFO] [PIPELINE] [market_43738]: created pipeline channel
+[INFO] [PIPELINE] [signal_43734]: accepted upstream connection
+[INFO] [PIPELINE] [signal_43734]: signal BUY BTCUSDT close=103.000000 streak=3
+[INFO] [PIPELINE] [signal_43734]: signal SELL BTCUSDT close=100.000000 streak=3
+[INFO] [PIPELINE] [market_43738]: exiting
+[INFO] [PIPELINE] [signal_43734]: EOF reached
+[INFO] [PIPELINE] [signal_43734]: exiting (0)
+[INFO] [PIPELINE] [risk_43719]: BUY
+[INFO] [PIPELINE] [risk_43719]: blocked SELL BTCUSDT need 0.100000 BTC have 0.000000
+[INFO] [PIPELINE] [risk_43719]: SELL
+[INFO] [PIPELINE] [risk_43719]: pipeline EOF reached
+[INFO] [PIPELINE] [risk_43719]: exiting (0)
+[INFO] [PIPELINE] [order_43713]: EOF reached
+[INFO] [PIPELINE] [portfolio_43698]: rpc EOF reached
+[INFO] [PIPELINE] [order_43713]: exiting (0)
+[INFO] [PIPELINE] [portfolio_43698]: Portfolio State: 3076780945
+[INFO] [PIPELINE] [portfolio_43698]: BTC: 0.100000
+[INFO] [PIPELINE] [executor_43707]: EOF reached
+[INFO] [PIPELINE] [portfolio_43698]: USDT: 1239.700000
+[INFO] [PIPELINE] [executor_43707]: exiting (0)
+[INFO] [PIPELINE] [portfolio_43698]: exiting (0)

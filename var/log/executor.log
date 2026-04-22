@@ -2,5 +2,5 @@ Debug Client: Initialised
 [INFO] [executor] starting
 [INFO] [executor] pipeline created
 [INFO] [executor] EOF reached
-[INFO] [executor] exiting
+[INFO] [executor] exiting (0)
 Debug Client: Shutdown

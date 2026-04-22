@@ -1,20 +1,23 @@
 #include "services/portfolio/portfolio.hpp"
 #include <chrono>
 
-void Portfolio::set_balance(const std::string &asset, double amount) {
-	balances_[asset] = amount;
+void Portfolio::set_balance(const std::string_view &asset, double amount) {
+	std::string key(asset);
+	balances_[key] = amount;
 }
 
-double Portfolio::get_balance(const std::string &asset) const {
-	auto iterator = balances_.find(asset);
+double Portfolio::get_balance(const std::string_view &asset) const {
+	std::string key(asset);
+	auto iterator = balances_.find(key);
 	if(iterator == balances_.end()) {
 		return 0.0;
 	}
 	return iterator->second;
 }
 
-void Portfolio::adjust_balance(const std::string &asset, double amount) {
-	balances_[asset] += amount;
+void Portfolio::adjust_balance(const std::string_view &asset, double amount) {
+	std::string key(asset);
+	balances_[key] += amount;
 }
 
 PortfolioSnapshot Portfolio::snapshot() {
@@ -34,8 +37,9 @@ PortfolioSnapshot Portfolio::snapshot() {
 	return snapshot;
 }
 
-void Portfolio::remove_asset(const std::string &asset) {
-	balances_.erase(asset);
+void Portfolio::remove_asset(const std::string_view &asset) {
+	std::string key(asset);
+	balances_.erase(key);
 }
 void Portfolio::clear_inventory() {
 	balances_.clear();

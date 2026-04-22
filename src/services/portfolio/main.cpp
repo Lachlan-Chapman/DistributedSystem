@@ -1,10 +1,12 @@
 #include "services/debugger/debug_client.hpp"
 #include "core/ipc/pipeline/pipeline_channel.hpp"
 #include "core/ipc/rpc/rpc.hpp"
+#include "core/time/time.hpp"
 
 #include "services/portfolio/portfolio.hpp"
 
 #include <poll.h>
+#include <csignal>
 
 #include <iostream>
 #include <string>
@@ -14,7 +16,18 @@
 #include <fill_event.pb.h>
 #include <portfolio_snapshot.pb.h>
 
+namespace {
+	volatile std::sig_atomic_t g_should_exit = 0;
+	void handle_signal(int) {
+		g_should_exit = 1;
+	}
+}
+
+
 int main(int argc, char **argv) {
+	std::signal(SIGINT, handle_signal);
+	std::signal(SIGTERM, handle_signal);
+
 	int RETURN_STATUS = 0; //success by default
 
 	GOOGLE_PROTOBUF_VERIFY_VERSION;
@@ -25,7 +38,7 @@ int main(int argc, char **argv) {
 	Debug::log("starting");
 
 	Portfolio portfolio;
-	portfolio.set_balance("BTCUSDT", 1250.0);
+	portfolio.set_balance(AssetCode::USDT, 1250.0);
 
 	std::string upstream_path = Socket::path(Socket::Kind::Portfolio).c_str();
 	PipelineChannel pipeline_channel(upstream_path.c_str(), nullptr);
@@ -67,14 +80,20 @@ int main(int argc, char **argv) {
 	pfds.push_back({rpc_server.connection_fd(), POLLIN, 0});
 
 	
-	while(true) {
+	while(!g_should_exit) {
 		//poll all FDs
-		const int ready = ::poll(pfds.data(), pfds.size(), -1);
+		const int ready = ::poll(pfds.data(), pfds.size(), 200);
 		if(ready < 0) {
-			if(errno == EINTR) {continue;}
+			if(errno == EINTR) {
+				if(g_should_exit) {break;}
+				continue;
+			}
 			Debug::error("poll failed");
 			RETURN_STATUS = 1;
 			goto CLEANUP;
+		}
+		if(ready == 0) {
+			continue;
 		}
 
 		//handle pipeline channel
@@ -100,8 +119,8 @@ int main(int argc, char **argv) {
 				continue;
 			}
 
-			FillEvent event;
-			if(!event.ParseFromString(result.payload)) {
+			FillEvent fill;
+			if(!fill.ParseFromString(result.payload)) {
 				Debug::error("failed to parse FillEvent");
 				pipeline_channel.close();
 				pipeline_poll.fd = -1;
@@ -110,7 +129,16 @@ int main(int argc, char **argv) {
 				continue;
 			}
 			
-			//update portfolio			
+			//update portfolio
+			if(fill.action() == Action::HOLD) {continue;}
+			if(fill.action() == Action::BUY) {
+				portfolio.adjust_balance(fill.base_asset(), fill.filled_quantity());
+				portfolio.adjust_balance(fill.quote_asset(), -fill.quote_quantity());
+			}
+			if(fill.action() == Action::SELL) {
+				portfolio.adjust_balance(fill.base_asset(), -fill.filled_quantity());
+				portfolio.adjust_balance(fill.quote_asset(), fill.quote_quantity());
+			}
 		}
 
 		//handle pipeline fd error
@@ -128,7 +156,7 @@ int main(int argc, char **argv) {
 			if(request.status == RecvStatus::Eof) {
 				Debug::log("rpc EOF reached");
 				RETURN_STATUS = 0;
-				goto CLEANUP;
+				break;
 			}
 
 			if(request.status == RecvStatus::Error) {
@@ -172,6 +200,12 @@ int main(int argc, char **argv) {
 			goto CLEANUP;
 		}
 	}
+
+
+	Debug::logf("Portfolio State: %u", Time::now_ms());
+	Debug::logf("BTC: %f", portfolio.get_balance(AssetCode::BTC));
+	Debug::logf("USDT: %f", portfolio.get_balance(AssetCode::USDT));
+	
 
 	CLEANUP:
 		Debug::logf("exiting (%d)", RETURN_STATUS);

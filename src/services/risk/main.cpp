@@ -123,21 +123,33 @@ int main(int argc, char **argv) {
 		//process portfolio snapshot
 		bool can_action = false;
 		if(risk->action() == Action::BUY) {
-			can_action = portfolio_protection.can_buy(
-				snapshot,
-				risk->symbol(),
-				risk->reference_price() * risk->quantity()
-			);
+			const double notional = risk->reference_price() * risk->quantity();
+			can_action = portfolio_protection.can_buy(snapshot, risk->quote_asset(), notional);
+			if(!can_action) {
+				Debug::logf(
+					"blocked BUY %s need %f %s have %f",
+					risk->symbol().c_str(),
+					notional,
+					risk->quote_asset().c_str(),
+					snapshot.balances().contains(risk->quote_asset()) ? snapshot.balances().at(risk->quote_asset()) : 0.0
+				);
+			}
 		} else if(risk->action() == Action::SELL) {
-			can_action = portfolio_protection.can_sell(
-				snapshot,
-				risk->symbol(),
-				risk->quantity()
-			);
+			can_action = portfolio_protection.can_sell(snapshot, risk->base_asset(), risk->quantity());
+			if(!can_action) {
+				Debug::logf(
+					"blocked SELL %s need %f %s have %f",
+					risk->symbol().c_str(),
+					risk->quantity(),
+					risk->base_asset().c_str(),
+					snapshot.balances().contains(risk->base_asset()) ? snapshot.balances().at(risk->base_asset()) : 0.0
+				);
+			}
 		}
 
+		if(risk->action() == Action::BUY) {Debug::log("BUY");}
+		if(risk->action() == Action::SELL) {Debug::log("SELL");}
 		if(!can_action) {continue;} //block 'cant action' order
-
 		//else send the risk to the order to place
 		if(!risk->SerializeToString(&payload)) {
 			Debug::error("failed to serialize RiskEvent");
