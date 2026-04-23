@@ -1,57 +1,116 @@
-### POSIX Pipes / Named Pipes (N | Shitty topology)
-#### Pro
-- A linux native tool
-- Extremely light weight being made for unidirectional communication
-- Very simple concept to make use of which could be great for early dev of a linear pipeline
-#### Con
-- Becomes cumbersome in many to many relationships / fanout where we have many consumers for a single producer
-- Dumb byte streams isnt exactly safe and highly depends on making sure both ends are using the same type through happenstance
-- Heavily ties to process lifetime
+## IPC
 
-### Unix Domain Sockets (Y | Needs bootstrapping though)
-#### Pro
-- Localised TCP behaviour makes the server and client topology work.
-- Bidirectional communication
-- Easily managed life cycle
-- Better actor as a services exposed endpoint going with out idea of opaque modules communicating via interfaces
-#### Con
-- Still dont know within the communication tech where the message starts or ends.
-- Still dumb byte stream relying on happenstance that the data types are right
-- There are routing rules that need to be created
-- You can bootstrap to create a topic / subscription model
+Sentra currently uses Unix domain sockets with length-framed protobuf payloads.
 
-### ZeroMQ (N | Alot is hidden which goes against our visibility NFR)
-#### Pro
-- Atomic messages so timing and linearity of a distributed system becomes easier
-- Automatically handles re connection
-- Queues messages while reconnecting
-- Less life cycle code
-- Publish / Subscribe model
-- Push / Pull (pipeline) model also supported
-- Request / Response model
-#### Con
-- Still no message structure so we need to define some things
--  No guarantee of delivery
-- A library meaning much control and visibility is taken away
+This keeps the services as separate processes while still using local, low-overhead communication.
 
-### JSON (N | too sloppy)
-#### Pro
-- No setup (tech stack wise)
-- Easily readable meaning easily debuggable and goes with our visibility NFR
-- Flexible
-- Easily changed for iterations
-#### Con
-- No strict contract allowing for typos
-- Larger sizes for each message
-- strings are shit to parse
-- Drift from a schema over time as the system evolves
-### Protobuf (Y | Needs debugging tools built)
-#### Pro
-- Strong contracts with compile time guarantees!
-- binary formatting is efficient to move
-- Evolving the message safely with versioning
-#### Con
-- Setup overhead needing .proto files
-- Isnt readable needing debug tools
-- Goes against out visibility NFR
-- The lack of flexibility hinders rapid experimentation
+## Current Choices
+
+### Unix Domain Sockets
+
+Decision:
+
+- use
+
+Why:
+
+- local process-to-process communication
+- supports the current pipeline and RPC patterns
+- works well with separate service binaries
+- keeps service boundaries explicit
+- easier to inspect and own than a larger messaging framework right now
+
+Tradeoffs:
+
+- routing is manual
+- service startup order matters
+- reconnect behaviour is not mature yet
+- pub/sub fanout is not solved yet
+
+### Protobuf
+
+Decision:
+
+- use
+
+Why:
+
+- typed message contracts
+- compile-time schema generation
+- efficient binary payloads
+- safer than ad hoc JSON or raw strings
+- works well across services
+
+Tradeoffs:
+
+- not human-readable without tooling
+- schema changes need care
+- extra setup through CMake and generated files
+
+## Current Patterns
+
+### Pipeline Channel
+
+Used for one-way service flow:
+
+- `market -> signal`
+- `signal -> risk`
+- `risk -> order`
+- `order -> executor`
+- `executor -> portfolio`
+
+### RPC
+
+Used for request / response calls:
+
+- `risk -> portfolio`
+
+Current use:
+
+- request [[../5. Interfaces/PortfolioSnapshot]]
+
+Planned use:
+
+- reserve buy
+- reserve sell
+- release reservation
+- settle / reconcile order state
+
+## Deferred Choices
+
+### POSIX Pipes / Named Pipes
+
+Decision:
+
+- do not use
+
+Why:
+
+- too linear for the system Sentra is becoming
+- weak fit for request / response
+- awkward for fanout and service lifecycle
+
+### ZeroMQ
+
+Decision:
+
+- not yet
+
+Why:
+
+- useful later if routing and pub/sub become painful
+- too much hidden behaviour for the current learning / visibility goal
+
+### JSON
+
+Decision:
+
+- do not use for core service contracts
+
+Why:
+
+- flexible but too easy to drift
+- weaker contract safety
+- more parsing overhead
+
+JSON may still be useful later for config files or debug output.

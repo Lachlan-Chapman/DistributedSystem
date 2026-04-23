@@ -1,6 +1,61 @@
-C++23 + CMake w/ (Clang>=16 + GCC>=13)
-the modern features of chrono and std::variant are going to be useful. Its also now the standard for industry. 23 has massively shifted the legacy paradigms of cpp IE supporting cleaner error handling.
+## Tech Stack
 
-Cmake over my regular custom python build is to shared code across multiple separate binaries WITH external dependencies is where cmake will shine. There's less friction once all setup. Is a little different to get used too but it beats make files, its quick and a common standard
+## Core Stack
 
-Clang over GCC for its better error messaging. The clang tooling gives far better static analysis in vscode which we will happily take. Supports the full suite of c++23 and people say it works better with templates and concepts which i use. Then using GCC for its mature optimiser. Also GCC as a secondary compiler to test against in big build milestones
+- C++23
+- CMake
+- Protobuf
+- Unix domain sockets
+- local multi-process services
+
+## C++23
+
+Used for the main Sentra services and shared libraries.
+
+Why:
+
+- strong typing
+- modern standard library features
+- good fit for systems programming
+- enough performance headroom for replay and live trading work
+
+## CMake
+
+Used for building all service binaries and shared libraries.
+
+Why:
+
+- handles multiple binaries cleanly
+- integrates protobuf generation
+- standard C++ build tooling
+- better fit than custom scripts as the repo grows
+
+## Protobuf
+
+Used for service message contracts.
+
+Why:
+
+- generated typed messages
+- explicit schema files
+- efficient binary transport
+- safer than loose text formats for core events
+
+## Unix Domain Sockets
+
+Used for local IPC between services.
+
+Why:
+
+- local and lightweight
+- supports separate process boundaries
+- works for pipeline and RPC patterns
+- keeps the system visible while it is still early
+
+## Later Additions
+
+- SQLite or another local store for persistence
+- Python analysis scripts
+- plotting / reporting tools
+- live exchange API adapter
+- structured config files
