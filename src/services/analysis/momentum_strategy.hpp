@@ -1,5 +1,5 @@
 #pragma once
-#include <signal_event.pb.h>
+#include <analysis_event.pb.h>
 #include <market_event.pb.h>
 
 #include <unordered_map>
@@ -25,5 +25,5 @@ private:
 public:
 	MomentumStrategy() = default;
 	~MomentumStrategy() = default;
-	std::optional<SignalEvent> on_market(const MarketEvent &event);
+	std::optional<AnalysisEvent> on_market(const MarketEvent &event);
 };

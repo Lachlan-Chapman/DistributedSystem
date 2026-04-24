@@ -30,8 +30,9 @@ const char* Socket::tail(Kind kind) {
 	switch(kind) {
 		case Socket::Kind::Debug: return socket_paths::kDebug;
 		case Socket::Kind::Market: return socket_paths::kMarket;
-		case Socket::Kind::Signal: return socket_paths::kSignal;
+		case Socket::Kind::Analysis: return socket_paths::kAnalysis;
 		case Socket::Kind::Risk: return socket_paths::kRisk;
+		case Socket::Kind::Strategy: return socket_paths::kStrategy;
 		case Socket::Kind::Order: return socket_paths::kOrder;
 		case Socket::Kind::Executor: return socket_paths::kExecutor;
 		case Socket::Kind::Portfolio: return socket_paths::kPortfolio;

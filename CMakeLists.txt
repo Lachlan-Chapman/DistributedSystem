@@ -27,7 +27,7 @@ file(MAKE_DIRECTORY ${GENERATED_DIRECTORY})
 add_library(LIB_PROTO_EVENTS
 	${CMAKE_SOURCE_DIR}/proto/action.proto
 	${CMAKE_SOURCE_DIR}/proto/market_event.proto
-	${CMAKE_SOURCE_DIR}/proto/signal_event.proto
+	${CMAKE_SOURCE_DIR}/proto/analysis_event.proto
 	${CMAKE_SOURCE_DIR}/proto/risk_event.proto
 	${CMAKE_SOURCE_DIR}/proto/order_event.proto
 	${CMAKE_SOURCE_DIR}/proto/fill_event.proto
@@ -107,14 +107,14 @@ add_executable(market
 target_link_common(market)
 
 
-#SIGNAL
-add_library(LIB_SIGNAL src/services/signal/momentum_strategy.cpp)
-target_link_libraries(LIB_SIGNAL PUBLIC LIB_PROTO_EVENTS)
-target_include_directories(LIB_SIGNAL PUBLIC ${CMAKE_SOURCE_DIR}/src)
+#ANALYSIS
+add_library(LIB_ANALYSIS src/services/analysis/momentum_strategy.cpp)
+target_link_libraries(LIB_ANALYSIS PUBLIC LIB_PROTO_EVENTS)
+target_include_directories(LIB_ANALYSIS PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
-add_executable(signal src/services/signal/main.cpp)
-target_link_common(signal)
-target_link_libraries(signal PRIVATE LIB_SIGNAL)
+add_executable(analysis src/services/analysis/main.cpp)
+target_link_common(analysis)
+target_link_libraries(analysis PRIVATE LIB_ANALYSIS)
 
 
 #RISK
@@ -129,6 +129,11 @@ add_executable(risk src/services/risk/main.cpp)
 target_link_common(risk)
 target_link_libraries(risk PRIVATE LIB_RPC LIB_RISK LIB_ASSET)
 
+
+#STRATEGY
+add_executable(strategy src/services/strategy/main.cpp)
+target_link_common(strategy)
+target_link_libraries(strategy PRIVATE LIB_RPC LIB_ASSET)
 
 #ORDER
 add_executable(order src/services/order/main.cpp)

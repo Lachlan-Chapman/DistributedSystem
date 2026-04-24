@@ -77,7 +77,6 @@
 	"C_Cpp.default.compileCommands": [
 		"${workspaceFolder}/build/compile_commands.json"
 	],
-
 	"editor.acceptSuggestionOnCommitCharacter": false,
 	"editor.acceptSuggestionOnEnter": "off",
 	"files.associations": {

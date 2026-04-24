@@ -2,7 +2,7 @@
 
 #include "services/debugger/debug_client.hpp"
 #include "core/ipc/pipeline/pipeline_channel.hpp"
-#include "services/signal/momentum_strategy.hpp"
+#include "services/analysis/momentum_strategy.hpp"
 #include "core/time/time.hpp"
 
 #include <iostream>
@@ -11,7 +11,7 @@
 #include <string>
 
 #include <market_event.pb.h>
-#include <signal_event.pb.h>
+#include <analysis_event.pb.h>
 
 int main(int argc, char **argv) {
 	int RETURN_STATUS = 0;
@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
 	Debug::init(argv[0], debug_protocol::Area::Pipeline);
 	Debug::log("starting");
 
-	std::string upstream_path = Socket::path(Socket::Kind::Signal).c_str();
+	std::string upstream_path = Socket::path(Socket::Kind::Analysis).c_str();
 	std::string downstream_path = Socket::path(Socket::Kind::Risk).c_str();
 	PipelineChannel pipeline_channel(upstream_path.c_str(), downstream_path.c_str());
 	
@@ -64,20 +64,20 @@ int main(int argc, char **argv) {
 		}
 		
 		
-		std::optional<SignalEvent> signal = momentum_strat.on_market(event);
-		if(!signal) {continue;}
+		std::optional<AnalysisEvent> analysis = momentum_strat.on_market(event);
+		if(!analysis) {continue;}
 
-		signal->set_sequence(sequence++);
-		signal->set_event_time_ms(static_cast<std::uint64_t>(Time::now_ms()));
+		analysis->set_sequence(sequence++);
+		analysis->set_event_time_ms(static_cast<std::uint64_t>(Time::now_ms()));
 
 		std::string payload;
-		if(!signal->SerializeToString(&payload)) {
-			Debug::error("failed to serialize SignalEvent");
+		if(!analysis->SerializeToString(&payload)) {
+			Debug::error("failed to serialize AnalysisEvent");
 			RETURN_STATUS = 1;
 			goto CLEANUP;
 		}
 		if(!pipeline_channel.send_message(payload)) {
-			Debug::error("failed to send SignalEvent");
+			Debug::error("failed to send AnalysisEvent");
 			RETURN_STATUS = 1;
 			goto CLEANUP;
 		}

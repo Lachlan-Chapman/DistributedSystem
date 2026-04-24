@@ -48,7 +48,7 @@ int main(int argc, char **argv) {
 	}
 	Debug::logf("successfully opened csv : %s", config.csv_path.c_str());
 
-	std::string downstream_path = Socket::path(Socket::Kind::Signal);
+	std::string downstream_path = Socket::path(Socket::Kind::Analysis);
 	PipelineChannel pipeline_channel(nullptr, downstream_path.c_str());
 	if(!pipeline_channel.valid()) {
 		Debug::errorf("failed to create pipline channel @ %s", downstream_path.c_str());

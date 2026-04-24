@@ -12,12 +12,16 @@ static bool parse_kind(std::string_view arg, Socket::Kind &kind) {
 		kind = Socket::Kind::Market;
 		return true;
 	}
-	if(arg == "signal") {
-		kind = Socket::Kind::Signal;
+	if(arg == "analysis") {
+		kind = Socket::Kind::Analysis;
 		return true;
 	}
 	if(arg == "risk") {
 		kind = Socket::Kind::Risk;
+		return true;
+	}
+	if(arg == "strategy") {
+		kind = Socket::Kind::Strategy;
 		return true;
 	}
 	if(arg == "order") {

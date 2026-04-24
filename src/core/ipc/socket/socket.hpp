@@ -8,8 +8,9 @@
 namespace socket_paths {
 	inline constexpr char kDebug[] = "var/run/sockets/debugger.sock";
 	inline constexpr char kMarket[] = "var/run/sockets/market.sock";
-	inline constexpr char kSignal[] = "var/run/sockets/signal.sock";
+	inline constexpr char kAnalysis[] = "var/run/sockets/analysis.sock";
 	inline constexpr char kRisk[] = "var/run/sockets/risk.sock";
+	inline constexpr char kStrategy[] = "var/run/sockets/strategy.sock";
 	inline constexpr char kOrder[] = "var/run/sockets/order.sock";
 	inline constexpr char kExecutor[] = "var/run/sockets/executor.sock";
 	inline constexpr char kPortfolio[] = "var/run/sockets/portfolio.sock";
@@ -33,8 +34,9 @@ public:
 	enum class Kind { //types of sockets with const paths
 		Debug,
 		Market,
-		Signal,
+		Analysis,
 		Risk,
+		Strategy,
 		Order,
 		Executor,
 		Portfolio,

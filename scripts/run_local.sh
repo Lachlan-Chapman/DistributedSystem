@@ -22,7 +22,8 @@ PORTFOLIO_PID=""
 EXECUTOR_PID=""
 ORDER_PID=""
 RISK_PID=""
-SIGNAL_PID=""
+STRATEGY_PID=""
+ANALYSIS_PID=""
 MARKET_PID=""
 
 kill_process() {
@@ -39,8 +40,9 @@ cleanup() {
 	#if market pid string is non empty and kill -0 doesnt work 2>/dev/null hides the error
 	kill_process "debugger" "${DEBUG_PID}"
 	kill_process "market" "${MARKET_PID}"
-	kill_process "signal" "${SIGNAL_PID}"
+	kill_process "analysis" "${ANALYSIS_PID}"
 	kill_process "risk" "${RISK_PID}"
+	kill_process "strategy" "${STRATEGY_PID}"
 	kill_process "order" "${ORDER_PID}"
 	kill_process "executor" "${EXECUTOR_PID}"
 	kill_process "portfolio" "${PORTFOLIO_PID}"
@@ -100,11 +102,14 @@ run_process "executor" EXECUTOR_PID
 #ORDER START
 run_process "order" ORDER_PID
 
+#STRATEGY START
+run_process "strategy" STRATEGY_PID
+
 #RISK START
 run_process "risk" RISK_PID
 
-#SIGNAL START
-run_process "signal" SIGNAL_PID
+#ANALYSIS START
+run_process "analysis" ANALYSIS_PID
 
 #MARKET DATA START
 echo "Starting market"
@@ -123,7 +128,7 @@ echo "Started market"
 #WAIT FOR PIPELINE TO FINISH
 wait "${DEBUG_PID}"
 wait "${MARKET_PID}"
-wait "${SIGNAL_PID}"
+wait "${ANALYSIS_PID}"
 wait "${RISK_PID}"
 wait "${ORDER_PID}"
 wait "${EXECUTOR_PID}"

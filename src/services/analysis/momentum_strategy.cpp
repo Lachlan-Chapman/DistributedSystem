@@ -1,7 +1,7 @@
-#include "services/signal/momentum_strategy.hpp"
+#include "services/analysis/momentum_strategy.hpp"
 #include "services/debugger/debug_client.hpp"
 #include <action.pb.h>
-std::optional<SignalEvent> MomentumStrategy::on_market(const MarketEvent &event) {
+std::optional<AnalysisEvent> MomentumStrategy::on_market(const MarketEvent &event) {
 	MomentumStrategy::SymbolState &state = states[event.symbol()];
 	
 	double close = event.close();
@@ -32,17 +32,17 @@ std::optional<SignalEvent> MomentumStrategy::on_market(const MarketEvent &event)
 		return std::nullopt; //return nothing if streak isnt strong enough
 	}
 
-	SignalEvent signal;
-	signal.set_venue(event.venue());
-	signal.set_symbol(event.symbol());
-	signal.set_reference_price(event.close());
-	signal.set_action(action);
+	AnalysisEvent analysis;
+	analysis.set_venue(event.venue());
+	analysis.set_symbol(event.symbol());
+	analysis.set_reference_price(event.close());
+	analysis.set_action(action);
 	Debug::logf(
-		"signal %s %s close=%f streak=%d",
+		"analysis %s %s close=%f streak=%d",
 		action == Action::BUY ? "BUY" : "SELL",
 		event.symbol().c_str(),
 		event.close(),
 		state.streak
 	);
-	return signal;
+	return analysis;
 }

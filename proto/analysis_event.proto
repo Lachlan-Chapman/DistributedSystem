@@ -1,7 +1,7 @@
 syntax = "proto3";
 import "proto/action.proto";
 
-message SignalEvent {
+message AnalysisEvent {
 	//message meta data
 	uint64 sequence = 1;
 	uint64 event_time_ms = 2;
@@ -13,6 +13,6 @@ message SignalEvent {
 	//market context
 	double reference_price = 5;
 
-	//signal data
+	//analysis data
 	Action action = 6;
 }

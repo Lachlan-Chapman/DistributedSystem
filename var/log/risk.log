@@ -3,9 +3,4 @@ Debug Client: Initialised
 [INFO] [risk] created pipeline channel
 [INFO] [risk] connected portfolio RPC
 [INFO] [risk] accepted upstream connection
-[INFO] [risk] BUY
-[INFO] [risk] blocked SELL BTCUSDT need 0.100000 BTC have 0.000000
-[INFO] [risk] SELL
-[INFO] [risk] pipeline EOF reached
-[INFO] [risk] exiting (0)
-Debug Client: Shutdown
+[INFO] [risk] rpc EOF reached

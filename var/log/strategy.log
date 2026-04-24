@@ -1,0 +1,6 @@
+Debug Client: Initialised
+[INFO] [strategy] starting
+[INFO] [strategy] created pipeline channel
+[INFO] [strategy] connected portfolio RPC
+[INFO] [strategy] accepted upstream connection
+[INFO] [strategy] pipeline EOF reached

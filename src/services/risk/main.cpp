@@ -10,7 +10,7 @@
 #include <iostream>
 
 #include <rpc_request.pb.h>
-#include <signal_event.pb.h>
+#include <analysis_event.pb.h>
 #include <risk_event.pb.h>
 #include <portfolio_snapshot.pb.h>
 
@@ -24,7 +24,7 @@ int main(int argc, char **argv) {
 	Debug::log("starting");
 
 	std::string upstream_path = Socket::path(Socket::Kind::Risk).c_str();
-	std::string downstream_path = Socket::path(Socket::Kind::Order).c_str();
+	std::string downstream_path = Socket::path(Socket::Kind::Strategy).c_str();
 	PipelineChannel pipeline_channel(upstream_path.c_str(), downstream_path.c_str());
 
 	std::string rpc_path = Socket::path(Socket::Kind::PortfolioRPC);
@@ -69,14 +69,14 @@ int main(int argc, char **argv) {
 			goto CLEANUP;
 		}
 
-		SignalEvent signal;
-		if(!signal.ParseFromString(result.payload)) {
-			Debug::error("failed to parse SignalEvent");
+		AnalysisEvent analysis;
+		if(!analysis.ParseFromString(result.payload)) {
+			Debug::error("failed to parse AnalysisEvent");
 			RETURN_STATUS = 1;
 			goto CLEANUP;
 		}
 
-		std::optional<RiskEvent> risk = always_action.on_signal(signal);
+		std::optional<RiskEvent> risk = always_action.on_analysis(analysis);
 		if(!risk) {continue;} //nothing to risk in this action
 
 		risk->set_sequence(sequence++);

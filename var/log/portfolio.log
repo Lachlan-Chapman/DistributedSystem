@@ -4,9 +4,9 @@ Debug Client: Initialised
 [INFO] [portfolio] created RPC server
 [INFO] [portfolio] accepted upstream connection
 [INFO] [portfolio] accepted RPC client
-[INFO] [portfolio] rpc EOF reached
-[INFO] [portfolio] Portfolio State: 3076780945
-[INFO] [portfolio] BTC: 0.100000
-[INFO] [portfolio] USDT: 1239.700000
+[INFO] [portfolio] Portfolio State: 3246499721
+[INFO] [portfolio] BTC: 0.000000
+[INFO] [portfolio] USDT: 1250.000000
+failed to recieve ack header
+failed to recieve ack
 [INFO] [portfolio] exiting (0)
-Debug Client: Shutdown
