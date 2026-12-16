@@ -1,6 +1,6 @@
 ## IPC
 
-Sentra currently uses Unix domain sockets with length-framed protobuf payloads.
+AARK currently uses Unix domain sockets with length-framed protobuf payloads.
 
 This keeps the services as separate processes while still using local, low-overhead communication.
 
@@ -86,7 +86,7 @@ Decision:
 
 Why:
 
-- too linear for the system Sentra is becoming
+- too linear for the system AARK is becoming
 - weak fit for request / response
 - awkward for fanout and service lifecycle
 

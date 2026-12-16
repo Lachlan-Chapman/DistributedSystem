@@ -62,6 +62,7 @@ int main(int argc, char **argv) {
 		goto CLEANUP;
 	}
 	Debug::log("created RPC server");
+	human;
 
 	if(!pipeline_channel.accept_upstream()) {
 		Debug::error("failed to accept upstream connection");

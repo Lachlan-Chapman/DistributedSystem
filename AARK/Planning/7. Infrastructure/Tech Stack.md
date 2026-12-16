@@ -10,7 +10,7 @@
 
 ## C++23
 
-Used for the main Sentra services and shared libraries.
+Used for the main AARK services and shared libraries.
 
 Why:
 

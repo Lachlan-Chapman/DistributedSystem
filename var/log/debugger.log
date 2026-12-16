@@ -1,32 +1,31 @@
 Debug Server Starting
 Debug Server Started
-[INFO] [PIPELINE] [portfolio_57193]: starting
-[INFO] [PIPELINE] [portfolio_57193]: created pipeline channel
-[INFO] [PIPELINE] [portfolio_57193]: created RPC server
-[INFO] [PIPELINE] [executor_57202]: starting
-[INFO] [PIPELINE] [executor_57202]: pipeline created
-[INFO] [PIPELINE] [portfolio_57193]: accepted upstream connection
-[INFO] [PIPELINE] [order_57206]: starting
-[INFO] [PIPELINE] [order_57206]: pipeline created
-[INFO] [PIPELINE] [strategy_57209]: starting
-[INFO] [PIPELINE] [strategy_57209]: created pipeline channel
-[INFO] [PIPELINE] [portfolio_57193]: accepted RPC client
-[INFO] [PIPELINE] [strategy_57209]: connected portfolio RPC
-[INFO] [PIPELINE] [risk_57212]: starting
-[INFO] [PIPELINE] [risk_57212]: created pipeline channel
-[INFO] [PIPELINE] [risk_57212]: connected portfolio RPC
-[INFO] [PIPELINE] [strategy_57209]: accepted upstream connection
-[INFO] [PIPELINE] [analysis_57218]: starting
-[INFO] [PIPELINE] [analysis_57218]: created pipeline channel
-[INFO] [PIPELINE] [risk_57212]: accepted upstream connection
-[INFO] [PIPELINE] [market_57224]: starting
-[INFO] [PIPELINE] [market_57224]: successfully opened csv : /Users/lachlanchapman/Desktop/DistributedSystem/data/binance/BTCUSD-test.csv
-[INFO] [PIPELINE] [market_57224]: created pipeline channel
-[INFO] [PIPELINE] [analysis_57218]: accepted upstream connection
-[INFO] [PIPELINE] [analysis_57218]: analysis BUY BTCUSDT close=103.000000 streak=3
-[INFO] [PIPELINE] [analysis_57218]: analysis SELL BTCUSDT close=100.000000 streak=3
-[INFO] [PIPELINE] [market_57224]: exiting
-[INFO] [PIPELINE] [analysis_57218]: EOF reached
-[INFO] [PIPELINE] [analysis_57218]: exiting (0)
-[INFO] [PIPELINE] [portfolio_57193]: Portfolio State: 3246499721
-[INFO] [PIPELINE] [portfolio_57193]: BTC: 0.000000
+[INFO] [PIPELINE] [portfolio_69944]: starting
+[INFO] [PIPELINE] [portfolio_69944]: created pipeline channel
+[INFO] [PIPELINE] [portfolio_69944]: created RPC server
+[INFO] [PIPELINE] [executor_69951]: starting
+[INFO] [PIPELINE] [executor_69951]: pipeline created
+[INFO] [PIPELINE] [portfolio_69944]: accepted upstream connection
+[INFO] [PIPELINE] [order_69958]: starting
+[INFO] [PIPELINE] [order_69958]: pipeline created
+[INFO] [PIPELINE] [strategy_69964]: starting
+[INFO] [PIPELINE] [strategy_69964]: created pipeline channel
+[INFO] [PIPELINE] [portfolio_69944]: accepted RPC client
+[INFO] [PIPELINE] [strategy_69964]: connected portfolio RPC
+[INFO] [PIPELINE] [risk_69972]: starting
+[INFO] [PIPELINE] [risk_69972]: created pipeline channel
+[INFO] [PIPELINE] [strategy_69964]: accepted upstream connection
+[INFO] [PIPELINE] [risk_69972]: connected portfolio RPC
+[INFO] [PIPELINE] [analysis_69981]: starting
+[INFO] [PIPELINE] [analysis_69981]: created pipeline channel
+[INFO] [PIPELINE] [risk_69972]: accepted upstream connection
+[INFO] [PIPELINE] [market_69987]: starting
+[INFO] [PIPELINE] [market_69987]: successfully opened csv : /Users/lachlanchapman/Desktop/DistributedSystem/data/binance/BTCUSD-test.csv
+[INFO] [PIPELINE] [market_69987]: created pipeline channel
+[INFO] [PIPELINE] [analysis_69981]: accepted upstream connection
+[INFO] [PIPELINE] [analysis_69981]: analysis BUY BTCUSDT close=103.000000 streak=3
+[INFO] [PIPELINE] [analysis_69981]: analysis SELL BTCUSDT close=100.000000 streak=3
+[INFO] [PIPELINE] [market_69987]: exiting
+[INFO] [PIPELINE] [analysis_69981]: EOF reached
+[INFO] [PIPELINE] [analysis_69981]: exiting (0)
+[INFO] [PIPELINE] [portfolio_69944]: Portfolio State: 448112061

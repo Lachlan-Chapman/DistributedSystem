@@ -15,9 +15,9 @@
               "state": {
                 "file": "System.canvas",
                 "viewState": {
-                  "x": 2155.012432142144,
-                  "y": -359.693169031975,
-                  "zoom": -0.9326953723529973
+                  "x": 2865.769554140127,
+                  "y": -51.582388535031875,
+                  "zoom": -2.4317375884306336
                 }
               },
               "icon": "lucide-layout-dashboard",
@@ -44,7 +44,9 @@
               "type": "file-explorer",
               "state": {
                 "sortOrder": "alphabetical",
-                "autoReveal": true
+                "autoReveal": true,
+                "showSearch": false,
+                "searchQuery": ""
               },
               "icon": "lucide-folder-closed",
               "title": "Files"
@@ -188,13 +190,19 @@
   },
   "active": "34c312f84c657d20",
   "lastOpenFiles": [
+    "Implementation/3. Topology.svg",
+    "Implementation/1. Message Contracts.md",
+    "Implementation/0. Plan Of Implementation Plan.md",
+    "Planning/9. Test Choices.md",
+    "Planning/8. Milestones.md",
+    "Planning/6. Non Functional Requirements.md",
+    "Planning/4. Modules.md",
+    "Planning/2. Capabilities.md",
+    "Planning/1. Product Goal.md",
     "System.canvas",
     "Untitled.md",
-    "Planning/8. Milestones.md",
     "Planning/5. Interfaces.md",
-    "Planning/9. Test Choices.md",
     "Planning/8. Milestones/1. Foundations.md",
-    "Planning/6. Non Functional Requirements.md",
     "Planning/5. Interfaces/Interfaces.md",
     "Planning/5. Interfaces/OrderEvent.md",
     "Planning/5. Interfaces/RpcRequest.md",
@@ -205,17 +213,11 @@
     "Planning/5. Interfaces/MarketEvent.md",
     "Planning/5. Interfaces/Action.md",
     "Planning/5. Interfaces",
-    "Planning/4. Modules.md",
     "Planning/3. Architecture.md",
-    "Planning/1. Product Goal.md",
-    "Planning/2. Capabilities.md",
     "Planning/7. Infrastructure/Tech Stack.md",
     "Planning/0. Plan Of Plan.md",
     "Planning/7. Infrastructure/Repo Structure.md",
     "Planning/7. Infrastructure/Languages.md",
-    "Planning/7. Infrastructure/IPC.md",
-    "TODO.md",
-    "Implementation/3. Topology.svg",
     "Topology.svg",
     "Untitled.base",
     "Implementation",

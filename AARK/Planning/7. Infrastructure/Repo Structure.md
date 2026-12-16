@@ -3,7 +3,7 @@
 Mono repo with multiple independent C++ services wired together with local IPC.
 
 - `CMakeLists.txt`
-- `Sentra/`
+- `AARK/`
 	- `Implementation/`
 		- `0. Plan Of Implementation Plan.md`
 		- `1. Message Contracts.md`
@@ -60,7 +60,7 @@ Mono repo with multiple independent C++ services wired together with local IPC.
 ### Top Level
 
 - `CMakeLists.txt` - builds protobuf schemas, shared libraries, and service binaries.
-- `Sentra/` - Obsidian project notes, planning docs, implementation notes, and diagrams.
+- `AARK/` - Obsidian project notes, planning docs, implementation notes, and diagrams.
 - `configs/` - reserved for future runtime/config-driven wiring.
 - `data/` - local market data used for replay/testing.
 - `proto/` - protobuf message contracts shared between services.
